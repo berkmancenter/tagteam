@@ -26,8 +26,17 @@ $warning: $brand-warning;
 $danger: $brand-danger;
 $dark: $gray-darker;
 
-// The palette is bright: text on a coloured button is white.
-$min-contrast-ratio: 1.9;
+// The palette is bright. Bootstrap chooses the text on a coloured background,
+// a button for instance, by its contrast: dark on these colours, white on
+// the red and the greys.
+$color-contrast-dark: $gray-darker;
+$component-active-color: $gray-darker;
+
+// Shades of the palette that are dark enough for text on white.
+$brand-primary-text: #007a9f;
+$brand-success-text: #557726;
+// Icons: three times the luminance contrast with white that WCAG asks of them.
+$icon-color: #858585;
 
 $body-bg: #fff;
 $body-color: #000;

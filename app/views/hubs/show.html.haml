@@ -12,15 +12,15 @@
     .export-menu.row.text-center
       .col-4
         = link_to items_hub_path(@hub, format: :rss), title: 'An RSS feed of all items in this hub, with tag filters applied.' do
-          = image_tag image_path('protocol_rss.png')
+          = image_tag('protocol_rss.png', alt: '')
           %p RSS
       .col-4
         = link_to items_hub_path(@hub, format: :atom), title: 'An Atom feed of all items in this hub, with tag filters applied.' do
-          = image_tag image_path('protocol_atom.png')
+          = image_tag('protocol_atom.png', alt: '')
           %p ATOM
       .col-4
         = link_to items_hub_path(@hub, format: :json, callback: 'callback'), title: 'jsonp of all items in this hub, with tag filters applied.' do
-          = image_tag image_path('protocol_json.png')
+          = image_tag('protocol_json.png', alt: '')
           %p JSON
 - content_for :tabs do
   = render partial: 'tabs', locals: { active: 'items' }

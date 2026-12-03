@@ -20,7 +20,7 @@ module HubsHelper
     options.merge!({order: order, sort: name})
 
     link_to method(path).call(options),
-            class: sort == name ? 'active text-primary' : '' do
+            class: sort == name ? 'active sorted' : '' do
       raw "#{display_name} #{fa_icon('caret-' + (display_order == 'desc' ? 'down' : 'up'))}"
     end
   end

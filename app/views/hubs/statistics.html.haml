@@ -26,12 +26,12 @@
             %span#active-taggers-label
               taggers
             in
-            %select#active-taggers-month
+            %select#active-taggers-month{ 'aria-label': 'Month' }
               %option{ value: 'false' } All months
               - (Date::MONTHNAMES).each do |month|
                 - unless month.nil?
                   %option{ value: month }= month
-            %select#active-taggers-year
+            %select#active-taggers-year{ 'aria-label': 'Year' }
               %option{ value: 'false' } Select year
               - ( 2012..Time.current.year ).each do |year|
                 %option{ value: year }= year

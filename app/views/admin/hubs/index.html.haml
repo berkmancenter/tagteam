@@ -16,7 +16,7 @@
     %table.table
       %thead
         %tr
-          %th= check_box_tag 'all_id'
+          %th= check_box_tag 'all_id', '1', false, 'aria-label': 'Select all hubs'
           %th= sortable_link('id', @sort, @order, 'admin_hubs_path')
           %th= sortable_link('title', @sort, @order, 'admin_hubs_path')
           %th= sortable_link('owners', @sort, @order, 'admin_hubs_path')
@@ -25,7 +25,7 @@
         - @hubs.each do |hub|
           %tr.user.hover_row
             %td
-              = check_box_tag 'ids[]', hub.id
+              = check_box_tag 'ids[]', hub.id, false, id: "hub_ids_#{hub.id}", 'aria-label': "Select #{hub.title}"
             %td
               = hub.id
             %td

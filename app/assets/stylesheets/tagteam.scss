@@ -1,11 +1,11 @@
 .fa {
   font-size: $font-size-large;
-  color: $gray-light;
+  color: $icon-color;
 }
 
 .btn {
   .fa {
-    color: white !important;
+    color: inherit !important;
   }
 }
 
@@ -93,7 +93,7 @@
       background-color: $brand-primary;
 
       > a {
-        color: #fff;
+        color: $gray-darker;
       }
 
       &:after {
@@ -105,7 +105,7 @@
 
       .doc-control {
         .fa {
-          color: white;
+          color: $gray-darker;
         }
       }
 
@@ -113,7 +113,7 @@
         > a {
           &.doc-control {
             .fa {
-              color: white;
+              color: $gray-darker;
             }
           }
         }
@@ -289,7 +289,7 @@
 
 .tag,
 .feed-item-tags-actions-action-user {
-  background: $gray-light;
+  background: $gray-lite;
   color: white;
   padding: 2px $padding-large-horizontal 4px;
   margin-right: 2px;
@@ -331,7 +331,6 @@
 
 .btn {
   .fa {
-    color: white;
     margin-right: $padding-small-horizontal;
   }
 }
@@ -359,6 +358,11 @@
       font-weight: 500;
     }
   }
+}
+
+// The link of the column or date a list is sorted by.
+.sorted {
+  color: $brand-primary-text;
 }
 
 .pagination-counts,
@@ -444,22 +448,29 @@ body > .container {
     }
   }
 
+  // Light enough to read on the dark background of the popover.
   .tag_filter {
     &.delete {
       .filter-action {
-        color: #ff3672;
+        color: #ffb9ce;
       }
     }
 
     &.modify {
       .filter-action {
-        color: #a1a1a1;
+        color: #c7c7c7;
       }
     }
 
     &.add {
       .filter-action {
-        color: #99cc53;
+        color: #add675;
+      }
+    }
+
+    &.supplement {
+      .filter-action {
+        color: #8cd4ea;
       }
     }
   }
@@ -510,7 +521,7 @@ body > .container {
 span#readonly-tag-description {
   margin-right: 5px;
   &.empty {
-    opacity: 0.5;
+    color: $gray-lite;
   }
 }
 textarea#tag-description {

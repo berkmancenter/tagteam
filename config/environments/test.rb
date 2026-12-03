@@ -19,6 +19,11 @@ Rails.application.configure do
     'Cache-Control' => "public, max-age=#{1.hour.seconds.to_i}"
   }
 
+  # Always compile the assets from their sources. By default a page would
+  # take them from public/assets when an earlier `rake assets:precompile`
+  # (spec/functional/assets_spec.rb runs one) left some there, however old.
+  config.assets.resolve_with = %i[environment]
+
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
   config.action_controller.perform_caching = false

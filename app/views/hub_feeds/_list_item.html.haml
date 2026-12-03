@@ -2,7 +2,8 @@
   .d-flex
     .flex-shrink-0.me-2
       = link_to '#',
-        class: 'hub_feed_more_control', data_hub_feed_id: hub_feed.id do
+        class: 'hub_feed_more_control', data_hub_feed_id: hub_feed.id,
+        title: 'Show or hide the details', 'aria-label': 'Show or hide the details' do
         = fa_icon('caret-right')
     .flex-grow-1
       .float-end

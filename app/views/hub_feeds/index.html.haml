@@ -7,7 +7,7 @@
     %h1 Input feeds
     .float-end
       = form_tag(hub_hub_feeds_path(@hub), method: :get) do
-        = select_tag :type, options_for_select(['Unsubscribed', 'Subscribed'], params[:type] || 'Subscribed'), class: 'unsubscribed-select', onchange: "$(this).parent('form').submit();"
+        = select_tag :type, options_for_select(['Unsubscribed', 'Subscribed'], params[:type] || 'Subscribed'), class: 'unsubscribed-select', 'aria-label': 'Feeds to show', onchange: "$(this).parent('form').submit();"
     .hub_feeds
       - if current_user && (current_user.is?(:owner, @hub) || current_user.is?(:inputter, @hub) || current_user.superadmin?)
         .add_feed_container

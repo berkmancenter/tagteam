@@ -12,19 +12,19 @@
 .col-md-4
   .export-menu.text-end
     = link_to hub_feed_feed_items_path(hub_feed, format: :rss), title: 'An RSS feed with tag filters applied to it.', class: 'btn btn-secondary' do
-      = image_tag('protocol_rss.png', width: 12, height: 12)
+      = image_tag('protocol_rss.png', width: 12, height: 12, alt: '')
       RSS
       %span.badge
         = FeedSubscriber.count_for(hub_feed_feed_items_path(hub_feed, format: :rss))
 
     = link_to hub_feed_feed_items_path(hub_feed, format: :atom), title: 'An Atom feed with tag filters applied to it.', class: 'btn btn-secondary' do
-      = image_tag('protocol_atom.png', width: 12, height: 12)
+      = image_tag('protocol_atom.png', width: 12, height: 12, alt: '')
       ATOM
       %span.badge
         = FeedSubscriber.count_for(hub_feed_feed_items_path(hub_feed, format: :atom))
 
     = link_to hub_feed_feed_items_path(hub_feed, format: :json, callback: 'callback'), title: 'jsonp with tag filters applied to it.', class: 'btn btn-secondary' do
-      =image_tag('protocol_json.png', width: 12, height: 12)
+      =image_tag('protocol_json.png', width: 12, height: 12, alt: '')
       JSON
       %span.badge
         = FeedSubscriber.count_for(hub_feed_feed_items_path(hub_feed, format: :json))

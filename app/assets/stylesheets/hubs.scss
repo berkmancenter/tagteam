@@ -1,4 +1,4 @@
-$dark-gray: #777;
+$dark-gray: $gray-lite;
 
 .hub-header {
   padding: 3*$padding-large-vertical 0;
@@ -101,6 +101,18 @@ form.hub {
       h2 {
         margin: 0;
       }
+
+      // Links that follow each other closely: tall enough to be easy to hit.
+      .control {
+        display: inline-block;
+        min-height: 24px;
+        min-width: 24px;
+        text-align: center;
+      }
+
+      .text-nowrap a {
+        padding: 4px 0;
+      }
     }
   }
 
@@ -166,7 +178,7 @@ form.hub {
   }
 
   .fa {
-    color: $gray-light;
+    color: $icon-color;
   }
 
   &.grid-view {
@@ -233,13 +245,13 @@ form.hub {
 
   &.supplement {
     .filter-action {
-      color: $brand-primary;
+      color: $brand-primary-text;
     }
   }
 
   &.add {
     .filter-action {
-      color: $brand-success;
+      color: $brand-success-text;
     }
   }
 }

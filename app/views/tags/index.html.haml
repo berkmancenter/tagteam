@@ -20,11 +20,11 @@
     %h2 Sort tags
     .row
       .col-md-3
-        %select.form-select#sort-tags-by
+        %select.form-select#sort-tags-by{ 'aria-label': 'Sort tags by' }
           %option{ value: 'alpha' } Alphabetical
           %option{ selected: 'selected', value: 'frequency' } Frequency
       .col-md-3
-        %select.form-select#sort-tags-direction
+        %select.form-select#sort-tags-direction{ 'aria-label': 'Sort direction' }
           %option{ value: 'asc' } Ascending
           %option{ selected: 'selected', value: 'desc' } Descending
 

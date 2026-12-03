@@ -179,7 +179,9 @@
       var editor = $('<trix-editor></trix-editor>').attr({
         'class': 'trix-content form-control',
         input: textArea.id,
-        placeholder: $textArea.attr('placeholder')
+        placeholder: $textArea.attr('placeholder'),
+        // The label of the text area names the editor that stands in for it.
+        'aria-label': $('label[for="' + textArea.id + '"]').first().text().trim() || null
       });
       $textArea.data('editor', true).addClass('rich-text-source').hide().after(editor);
     },
@@ -593,26 +595,30 @@
           return $('<div class="tags-applied-list"></div>').attr('data-tags', tags).text(label + tags);
         };
         var tagList = appliedTags('Tags applied: ', targetElem.attr('tag_list'));
+        // A question, and the field for its answer, which the question labels.
+        var ask = function (question, fieldId) {
+          dialogNode.append($('<h2>').append($('<label>').attr('for', fieldId).text(question)));
+          dialogNode.append($('<input type="text" class="form-control" />').attr('id', fieldId));
+        };
 
         if (filterType === 'AddTagFilter') {
-          dialogNode.append($('<h2>').text("Please enter the tag you'd like to add"));
+          ask("Please enter the tag you'd like to add", 'new_tag_for_filter');
         } else if (filterType === 'ModifyTagFilter') {
           if (tagId === undefined) {
-            dialogNode.append($('<h2>').text('Please enter the tag you want to replace'));
-            dialogNode.append("<input type='text' id='modify_tag_for_filter' class='form-control' /><div id='replace_tag_container'></div>");
+            ask('Please enter the tag you want to replace', 'modify_tag_for_filter');
+            dialogNode.append('<div id="replace_tag_container"></div>');
           }
-          dialogNode.append($('<h2>').text('Please enter the replacement tag for: ' + (targetElem.attr('tag_name') || '')));
+          ask('Please enter the replacement tag for: ' + (targetElem.attr('tag_name') || ''), 'new_tag_for_filter');
           tagList = appliedTags('Other tags applied: ', targetElem.attr('other_tags')) || tagList;
         } else if (filterType === 'DeleteTagFilter') {
-          dialogNode.append($('<h2>').text("Please enter the tag you'd like to remove"));
+          ask("Please enter the tag you'd like to remove", 'new_tag_for_filter');
         } else if (filterType === 'SupplementTagFilter') {
           if (tagId === undefined) {
-            dialogNode.append($('<h2>').text('Please enter the tag you want to supplement'));
-            dialogNode.append("<input type='text' id='supplement_tag_for_filter' class='form-control' />");
+            ask('Please enter the tag you want to supplement', 'supplement_tag_for_filter');
           }
-          dialogNode.append($('<h2>').text('Please enter the tag to add'));
+          ask('Please enter the tag to add', 'new_tag_for_filter');
         }
-        dialogNode.append('<input type="text" id="new_tag_for_filter" class="form-control" /><div id="new_tag_container"></div>');
+        dialogNode.append('<div id="new_tag_container"></div>');
         dialogNode.append(tagList);
 
         var submit = function () {

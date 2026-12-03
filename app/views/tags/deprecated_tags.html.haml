@@ -7,12 +7,12 @@
     %h1 Deprecated tags
     .stack
       %form{ method: 'GET', action: hub_deprecated_tags_path(@hub) }
-        %select#deprecated-tags-month{ name: 'month' }
+        %select#deprecated-tags-month{ name: 'month', 'aria-label': 'Month' }
           %option{ value: 'false', selected: @month == 'false' } All months
           - (Date::MONTHNAMES).each do |month|
             - unless month.nil?
               %option{ value: month, selected: @month == month }= month
-        %select#deprecated-tags-year{ name: 'year' }
+        %select#deprecated-tags-year{ name: 'year', 'aria-label': 'Year' }
           %option{ value: 'false', selected: @year == 'false' } Select year
           - ( 2012..Time.current.year ).each do |year|
             %option{ value: year, selected: @year == year.to_s }= year

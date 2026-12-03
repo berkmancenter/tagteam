@@ -4,7 +4,8 @@
     .flex-shrink-0.me-2
       = link_to '#',
         class: 'republished_feed_more_control',
-        data_republished_feed_id: republished_feed.id do
+        data_republished_feed_id: republished_feed.id,
+        title: 'Show or hide the details', 'aria-label': 'Show or hide the details' do
         = fa_icon 'caret-right'
     .flex-grow-1
       - if current_user && (current_user.is?(:owner, hub) || current_user.is?(:owner, republished_feed) || current_user.superadmin?)

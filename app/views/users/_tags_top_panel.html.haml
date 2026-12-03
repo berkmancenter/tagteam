@@ -14,21 +14,21 @@
   .export-menu.text-end
     - if tagteam_tag
       = link_to hub_user_tags_name_rss_path(hub, user.username, tagteam_tag.name), title: 'An RSS feed of all items in this hub, added by a specific user tagged with a specific tag.', class: 'btn btn-secondary' do
-        = image_tag('protocol_rss.png', width: 12, height: 12)
+        = image_tag('protocol_rss.png', width: 12, height: 12, alt: '')
         RSS
       = link_to hub_user_tags_name_atom_path(hub, user.username, tagteam_tag.name), title: 'An Atom feed of all items in this hub, added by a specific user tagged with a specific tag.', class: 'btn btn-secondary' do
-        = image_tag('protocol_atom.png', width: 12, height: 12)
+        = image_tag('protocol_atom.png', width: 12, height: 12, alt: '')
         ATOM
       = link_to hub_user_tags_name_json_path(hub, user.username, tagteam_tag.name), title: 'jsonp of all items in this hub, added by a specific user tagged with a specific tag.', class: 'btn btn-secondary' do
-        = image_tag('protocol_json.png', width: 12, height: 12)
+        = image_tag('protocol_json.png', width: 12, height: 12, alt: '')
         JSON
     - else
       = link_to hub_user_tags_rss_path(hub, user.username), title: 'An RSS feed of all items in this hub, added by a specific user.', class: 'btn btn-secondary' do
-        = image_tag('protocol_rss.png', width: 12, height: 12)
+        = image_tag('protocol_rss.png', width: 12, height: 12, alt: '')
         RSS
       = link_to hub_user_tags_atom_path(hub, user.username), title: 'An Atom feed of all items in this hub, added by a specific user.', class: 'btn btn-secondary' do
-        = image_tag('protocol_atom.png', width: 12, height: 12)
+        = image_tag('protocol_atom.png', width: 12, height: 12, alt: '')
         ATOM
       = link_to hub_user_tags_json_path(hub, user.username), title: 'jsonp of all items in this hub, added by a specific user.', class: 'btn btn-secondary' do
-        = image_tag('protocol_json.png', width: 12, height: 12)
+        = image_tag('protocol_json.png', width: 12, height: 12, alt: '')
         JSON

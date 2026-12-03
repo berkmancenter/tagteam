@@ -13,7 +13,7 @@
         = label_tag 'revocation_reassign', 'Reassign them to', class: 'form-check-label'
       = select_tag :reassign_to,
         options_from_collection_for_select(@hub.owners, 'id', 'username'),
-        class: 'form-select form-select-sm w-auto'
+        class: 'form-select form-select-sm w-auto', 'aria-label': 'Owner to reassign the items to'
     .form-check.mb-3
       = radio_button_tag :revocation_action, 'delete', false, id: 'revocation_delete', class: 'form-check-input'
       = label_tag 'revocation_delete', 'Delete them permanently', class: 'form-check-label'

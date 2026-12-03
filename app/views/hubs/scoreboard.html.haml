@@ -9,7 +9,7 @@
     .alter-views.col-lg-4.day-selction
       = form_tag(scoreboard_hub_path(@hub.id), method: :get, class: 'criteria-selection') do
         .mb-3
-          = select_tag :criteria, options_for_select(Hub::SCOREBOARD, params[:criteria] || 'Year'), class: 'form-select', onchange: "$('.criteria-selection').submit();"
+          = select_tag :criteria, options_for_select(Hub::SCOREBOARD, params[:criteria] || 'Year'), class: 'form-select', 'aria-label': 'Period', onchange: "$('.criteria-selection').submit();"
   .nicely-padded.scoreboard
     %h1 Scoreboard
     %ul.nav.nav-tabs

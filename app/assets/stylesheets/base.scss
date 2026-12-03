@@ -49,12 +49,22 @@ dd {
 
 // Required fields are marked on their label.
 label.required::after {
-  color: $gray-light;
+  color: $gray-lite;
   content: " *";
 }
 
 .badge {
-  background-color: $gray-light;
+  background-color: $gray-lite;
+}
+
+// Links in running text are told apart by more than their colour.
+p a:not(.btn):not(.tag),
+.alert a,
+.description a,
+.form-check-label a,
+.form-text a,
+.republished_feed .flex-grow-1 > a {
+  text-decoration: underline;
 }
 
 .pagination {

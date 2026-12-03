@@ -10,13 +10,13 @@
     = mail_to(@user.email, @user.email, encode: 'javascript')
     - if current_user.has_role?(:superadmin)
       = form_tag(lock_user_user_path(id: @user)) do
-        = check_box_tag('lock_user', 'lock', @user.access_locked?, onclick: 'this.form.submit()')
-        Lock User
+        = check_box_tag('lock_user', 'lock', @user.access_locked?, onclick: 'this.form.submit()', 'aria-labelledby': 'lock_user_label')
+        %span#lock_user_label Lock User
       = form_tag(superadmin_role_user_path(id: @user)) do
-        = check_box_tag('superadmin', 'superadmin', @user.has_role?(:superadmin), onclick: 'this.form.submit()')
-        Superadmin
+        = check_box_tag('superadmin', 'superadmin', @user.has_role?(:superadmin), onclick: 'this.form.submit()', 'aria-labelledby': 'superadmin_label')
+        %span#superadmin_label Superadmin
       = form_tag(documentation_admin_role_user_path(id: @user)) do
-        = check_box_tag('documentation_admin', 'documentation_admin', @user.has_role?(:documentation_admin), onclick: 'this.form.submit()')
-        Documentation Admin
+        = check_box_tag('documentation_admin', 'documentation_admin', @user.has_role?(:documentation_admin), onclick: 'this.form.submit()', 'aria-labelledby': 'documentation_admin_label')
+        %span#documentation_admin_label Documentation Admin
 
 
