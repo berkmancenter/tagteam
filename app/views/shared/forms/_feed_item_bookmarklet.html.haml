@@ -7,10 +7,10 @@
       .row
         .col-6
           = f.collection_select :hub_id, current_user.my_bookmarkable_hubs, :id, :title,
-            { label: { text: 'Add to hub', class: 'required' }, include_blank: false }
+            { label: { text: 'Add to hub', class: 'form-label required' }, include_blank: false }
         .col-6
           = f.select :bookmark_collection_id, [],
-            { label: { text: 'To collection', class: 'required' }, wrapper: { class: 'mb-3 bookmark-collection-field' } }
+            { label: { text: 'To collection', class: 'form-label required' }, wrapper: { class: 'mb-3 bookmark-collection-field' } }
       = f.text_field :tag_list, label: 'Tags', help: 'A comma separated list of tags. Type at least 3 characters to load tag suggestions.'
       .feed-item-existing-tags
       .feed-item-tags-actions.mb-3

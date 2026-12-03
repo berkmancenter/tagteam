@@ -13,13 +13,7 @@ class BootstrapPaginationRenderer < WillPaginate::ActionView::LinkRenderer
       item.is_a?(Integer) ? page_number(item) : send(item)
     end
 
-    tag(:ul, items.join(@options[:link_separator]), class: ['pagination', @options[:class]].compact.join(' '))
-  end
-
-  # The <ul> is the pagination component itself: the wrapping element only
-  # labels it.
-  def container_attributes
-    { role: 'navigation', 'aria-label': @template.will_paginate_translate(:container_aria_label) { 'Pagination' } }
+    tag(:ul, items.join(@options[:link_separator]), class: list_classes.join(' '))
   end
 
   protected
@@ -55,6 +49,12 @@ class BootstrapPaginationRenderer < WillPaginate::ActionView::LinkRenderer
   end
 
   private
+
+  # "pagination", and the classes given to will_paginate, whose default is
+  # "pagination" too.
+  def list_classes
+    ['pagination', *@options[:class].to_s.split].uniq
+  end
 
   def page_item(content, classname = nil, attributes = {})
     tag(:li, content, attributes.merge(class: ['page-item', classname].compact.join(' ')))

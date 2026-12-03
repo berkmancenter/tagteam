@@ -4,7 +4,7 @@
       = @feed_item.title
       - unless current_user.nil?
         = link_to controls_hub_feed_feed_item_path(@hub_feed, @feed_item), class: 'control', title: 'Item actions' do
-          = fa_icon 'gear'    
+          = fa_icon 'gear'
     %h4
       = @hub_feed.feed.title
       = @feed_item.created_at.strftime('%F')
