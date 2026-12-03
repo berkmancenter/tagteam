@@ -213,7 +213,7 @@ class HubsController < ApplicationController
     respond_to do |format|
       format.html do
         # See policies/hub_policy and discussion on issue #16810.
-        raise Pundit::NotAuthorizedError unless current_user.has_role?(:superadmin) || current_user.has_role?(:owner, record)
+        raise Pundit::NotAuthorizedError unless current_user.has_role?(:superadmin) || current_user.has_role?(:owner, @hub)
         render layout: request.xhr? ? false : 'tabs'
       end
       format.json { render json: @settings }

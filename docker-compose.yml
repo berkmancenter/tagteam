@@ -1,33 +1,48 @@
-version: '2'
-
 services:
   postgres:
-    image: 'postgres:10.3-alpine'
+    image: 'postgres:19'
+    environment:
+      POSTGRES_PASSWORD: postgres
     volumes:
-      - './docker/postgres_data:/var/lib/postgresql/data'
-      - './docker/init_db.sql:/docker-entrypoint-initdb.d/init.sql'
+      - 'postgres:/var/lib/postgresql'
+      - './docker/init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro'
+
+  redis:
+    image: 'redis:8.12'
+    command: ['redis-server', '--appendonly', 'yes']
+    hostname: redis
+    volumes:
+      - 'redis:/data'
+
+  # The search index. Creates a core named "tagteam" from solr/conf the first
+  # time it starts: after changing that configuration, remove the solr volume
+  # and reindex (rake sunspot:reindex).
+  solr:
+    image: 'solr:10.1'
+    command: ['solr-precreate', 'tagteam', '/opt/tagteam-solr']
+    volumes:
+      - 'solr:/var/solr'
+      - './solr:/opt/tagteam-solr:ro'
 
   app:
     depends_on:
       - 'postgres'
       - 'redis'
+      - 'solr'
     build:
       context: .
     ports:
       - '3000:3000'
     env_file:
       - '.env.development'
+    environment:
+      SOLR_URL: 'http://solr:8983/solr/tagteam'
     volumes:
       - '.:/app'
       - 'bundle:/usr/local/bundle'
 
-  redis:
-    image: redis
-    command: ["redis-server", "--appendonly", "yes"]
-    hostname: redis
-    volumes:
-      - redis:/data
-
 volumes:
+  postgres:
   redis:
+  solr:
   bundle:

@@ -36,7 +36,6 @@ gem 'skylight', '~> 7.2'
 gem 'sprockets', '~> 4.4'
 gem 'sprockets-rails', '~> 3.5'
 gem 'sunspot_rails', '~> 2.7'
-gem 'sunspot_solr', '~> 2.7'
 gem 'terser', '~> 1.2'
 gem 'whenever', '~> 1.1'
 gem 'will_paginate', '~> 4.0'
@@ -51,8 +50,7 @@ end
 
 group :development, :test do
   # debug/prelude makes the debugger available without starting a session at
-  # boot (a running session intercepts fork, which hangs daemonising tasks
-  # such as sunspot:solr:start).
+  # boot (a running session intercepts fork, which hangs tasks that daemonise).
   gem 'debug', '~> 1.11', require: 'debug/prelude'
   gem 'rspec-rails', '~> 8.1'
   gem 'sqlite3', '~> 2.10'

@@ -1,13 +1,12 @@
 FROM ruby:4.0.10
 
-# nodejs: JavaScript runtime for the asset pipeline (replaces therubyracer)
-# chromium: headless browser for feature specs (replaces PhantomJS)
-# default-jre-headless: runs the Solr instance bundled with sunspot_solr
+# nodejs: JavaScript runtime for the asset pipeline
+# chromium: headless browser for feature specs
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
       build-essential git bash tzdata \
       libpq-dev postgresql-client libyaml-dev \
-      nodejs chromium default-jre-headless && \
+      nodejs chromium && \
     rm -rf /var/lib/apt/lists/*
 
 RUN mkdir /app

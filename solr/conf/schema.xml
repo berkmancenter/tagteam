@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The schema Sunspot expects, written for Solr 10.
+
+  Sunspot derives the name of a Solr field from the name and type of the
+  attribute it indexes: "title_text", "hub_ids_im", "date_published_d". The
+  dynamic fields below give each of those suffixes a type:
+
+    first part    type                    then
+    b             boolean                 m    multi-valued
+    d, dt         date                    s    stored
+    e, et         double
+    f, ft         float
+    i, it         integer
+    l             long
+    s             string
+    dr            date range
+    ll            latitude and longitude
+-->
+<schema name="sunspot" version="1.7">
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true"/>
+  <fieldType name="pint" class="solr.IntPointField" docValues="true"/>
+  <fieldType name="plong" class="solr.LongPointField" docValues="true"/>
+  <fieldType name="pfloat" class="solr.FloatPointField" docValues="true"/>
+  <fieldType name="pdouble" class="solr.DoublePointField" docValues="true"/>
+  <fieldType name="pdate" class="solr.DatePointField" docValues="true"/>
+  <fieldType name="daterange" class="solr.DateRangeField"/>
+  <fieldType name="location" class="solr.LatLonPointSpatialField" docValues="true"/>
+  <fieldType name="rand" class="solr.RandomSortField"/>
+
+  <!-- Full text: split into words, lower-cased and stemmed. -->
+  <fieldType name="text" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.PorterStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+
+  <!-- Fields Sunspot adds to every document. -->
+  <field name="id" type="string" indexed="true" stored="true" required="true" multiValued="false"/>
+  <field name="type" type="string" indexed="true" stored="false" multiValued="true"/>
+  <field name="class_name" type="string" indexed="true" stored="false" multiValued="false"/>
+  <field name="_version_" type="plong" indexed="false" stored="false"/>
+  <!-- The field searched when a query names none. Nothing is indexed in it. -->
+  <field name="text" type="text" indexed="true" stored="false" multiValued="true"/>
+
+  <dynamicField name="random_*" type="rand" indexed="true" stored="false"/>
+
+  <!-- Full text, optionally stored ("s") and with term vectors ("v"). The
+       fields compared by "more like this" queries end in _textv or _textsv. -->
+  <dynamicField name="*_text" type="text" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_texts" type="text" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_textv" type="text" indexed="true" stored="false" multiValued="true" termVectors="true"/>
+  <dynamicField name="*_textsv" type="text" indexed="true" stored="true" multiValued="true" termVectors="true"/>
+
+  <dynamicField name="*_b" type="boolean" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_bm" type="boolean" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_bs" type="boolean" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_bms" type="boolean" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_d" type="pdate" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_dm" type="pdate" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_ds" type="pdate" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_dms" type="pdate" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_e" type="pdouble" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_em" type="pdouble" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_es" type="pdouble" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_ems" type="pdouble" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_f" type="pfloat" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_fm" type="pfloat" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_fs" type="pfloat" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_fms" type="pfloat" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_i" type="pint" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_im" type="pint" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_is" type="pint" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_ims" type="pint" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_l" type="plong" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_lm" type="plong" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_ls" type="plong" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_lms" type="plong" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_s" type="string" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_sm" type="string" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_ss" type="string" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_sms" type="string" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_it" type="pint" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_itm" type="pint" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_its" type="pint" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_itms" type="pint" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_ft" type="pfloat" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_ftm" type="pfloat" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_fts" type="pfloat" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_ftms" type="pfloat" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_dt" type="pdate" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_dtm" type="pdate" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_dts" type="pdate" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_dtms" type="pdate" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_et" type="pdouble" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_etm" type="pdouble" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_ets" type="pdouble" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_etms" type="pdouble" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_dr" type="daterange" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_drm" type="daterange" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_drs" type="daterange" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_drms" type="daterange" indexed="true" stored="true" multiValued="true"/>
+  <dynamicField name="*_ll" type="location" indexed="true" stored="false" multiValued="false"/>
+  <dynamicField name="*_llm" type="location" indexed="true" stored="false" multiValued="true"/>
+  <dynamicField name="*_lls" type="location" indexed="true" stored="true" multiValued="false"/>
+  <dynamicField name="*_llms" type="location" indexed="true" stored="true" multiValued="true"/>
+
+  <uniqueKey>id</uniqueKey>
+</schema>

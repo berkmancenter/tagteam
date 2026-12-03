@@ -174,6 +174,6 @@ namespace :tagteam do
 
     puts "Regenerating the search index"
 
-    Rake::Task['sunspot:solr:reindex'].invoke
+    Rake::Task['sunspot:reindex'].invoke
   end
 end

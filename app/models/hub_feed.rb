@@ -194,12 +194,22 @@ class HubFeed < ApplicationRecord
     'Feed'
   end
 
-  def fetch_latest_feed_item
-    result = ActiveRecord::Base.connection.exec_query(
-      "SELECT * FROM get_latest_feed_item($1)", "SQL", [id]
+  # Collects the items of the feed before sorting them: left to itself,
+  # PostgreSQL walks every feed item by date looking for one in this feed.
+  LATEST_FEED_ITEM_SQL = <<~SQL.squish
+    WITH relevant_feed_items AS MATERIALIZED (
+      SELECT feed_item_id FROM feed_items_feeds WHERE feed_id = ?
     )
+    SELECT feed_items.*
+    FROM feed_items
+    JOIN relevant_feed_items ON feed_items.id = relevant_feed_items.feed_item_id
+    ORDER BY feed_items.date_published DESC NULLS LAST
+    LIMIT 1
+  SQL
 
-    result.first
+  # The most recently published item of this feed.
+  def fetch_latest_feed_item
+    FeedItem.find_by_sql([LATEST_FEED_ITEM_SQL, feed_id]).first
   end
 
   private

@@ -454,7 +454,6 @@ GEM
     sunspot_rails (2.7.1)
       rails (>= 5)
       sunspot (= 2.7.1)
-    sunspot_solr (2.7.1)
     sysexits (1.2.0)
     temple (0.10.7)
     terser (1.2.9)
@@ -550,7 +549,6 @@ DEPENDENCIES
   sprockets-rails (~> 3.5)
   sqlite3 (~> 2.10)
   sunspot_rails (~> 2.7)
-  sunspot_solr (~> 2.7)
   terser (~> 1.2)
   vcr (~> 6.4)
   web-console (~> 4.3)
@@ -735,7 +733,6 @@ CHECKSUMS
   sqlite3 (2.10.2-x86_64-linux-musl) sha256=b9f8fc62f3e0eb8966b41de251b492b4c8e9d1b23559beb6e150ad7f8d590941
   sunspot (2.7.1) sha256=660c331ce811a4114512734052dc1ac0700d92b42ad2f01b53e723e1d4b1dac2
   sunspot_rails (2.7.1) sha256=a9481c90f734b2ef185f552c6f324b097caa100520639587a9de98b553a8ffa7
-  sunspot_solr (2.7.1) sha256=7c9530d20d95506161d2fedce1f8cb3ffa9995e31b649bb8232a8d591a92343e
   sysexits (1.2.0) sha256=598241c4ae57baa403c125182dfdcc0d1ac4c0fb606dd47fbed57e4aaf795662
   temple (0.10.7) sha256=369fe560adb6534674ce232899c2232df614bcb29c5359b05efedff7a57ed9c0
   terser (1.2.9) sha256=9c45e10daa7bcbc8e54ca062d494a89b711438832a258729a210ad230ec7d61f

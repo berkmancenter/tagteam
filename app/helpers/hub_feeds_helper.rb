@@ -2,14 +2,8 @@
 # Helper methods for hub feeds
 module HubFeedsHelper
   def hub_feed_updated(hub_feed)
-    latest_item = hub_feed.fetch_latest_feed_item
+    updated_at = hub_feed.fetch_latest_feed_item&.date_published || hub_feed.updated_at
 
-    updated_at = if latest_item && latest_item['date_published']
-                   latest_item['date_published'].to_date
-                 else
-                   hub_feed.updated_at.to_date
-                 end
-
-    updated_at.to_fs(:long)
+    updated_at.to_date.to_fs(:long)
   end
 end
