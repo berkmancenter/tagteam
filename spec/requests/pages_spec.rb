@@ -57,7 +57,7 @@ RSpec.describe 'Pages', type: :request do
       post hubs_path, params: { hub: { title: '' } }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('has-error', 'help-block')
+      expect(response.body).to include('is-invalid', 'invalid-feedback')
     end
   end
 

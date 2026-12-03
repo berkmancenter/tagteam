@@ -1,24 +1,20 @@
-.remove_roles.col-md-6
+.remove_roles.col-lg-6
   %h3 Remove roles
   = form_tag(remove_roles_hub_path(@hub)) do
-    %table.table.table-condensed
+    %table.table.table-sm
       %tr
         %th Username
         %th Roles
       = render partial: 'hubs/user', as: :hub_user, collection: @hub.users_with_roles
     %p What should we do with items managed by these users?
-    .form-inline
-      .form-group
-        .radio
-          = label_tag 'revocation_reassign' do
-            = radio_button_tag :revocation_action, 'reassign', true, id: 'revocation_reassign'
-            Reassign them to
-          = select_tag :reassign_to,
-            options_from_collection_for_select(@hub.owners, 'id', 'username'),
-            class: 'form-control input-sm'
-    .form-group
-      .radio
-        = label_tag 'revocation_delete' do
-          = radio_button_tag :revocation_action, 'delete', false, id: 'revocation_delete'
-          Delete them permanently
+    .d-flex.align-items-center.mb-2
+      .form-check.me-2
+        = radio_button_tag :revocation_action, 'reassign', true, id: 'revocation_reassign', class: 'form-check-input'
+        = label_tag 'revocation_reassign', 'Reassign them to', class: 'form-check-label'
+      = select_tag :reassign_to,
+        options_from_collection_for_select(@hub.owners, 'id', 'username'),
+        class: 'form-select form-select-sm w-auto'
+    .form-check.mb-3
+      = radio_button_tag :revocation_action, 'delete', false, id: 'revocation_delete', class: 'form-check-input'
+      = label_tag 'revocation_delete', 'Delete them permanently', class: 'form-check-label'
     = submit_tag 'Remove roles', class: 'btn btn-primary', id: 'remove_roles'

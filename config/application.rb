@@ -51,12 +51,10 @@ module Tagteam
       ignore: %w[tasks acts_as_taggable_on_extensions parser_test.rb]
     )
 
-    # Leave url(...) references in plain CSS files alone, as Sprockets 3 did.
-    # Sprockets 4 otherwise resolves them against the asset load path, which
-    # breaks the relative image URLs in vendored CSS such as the CKEditor skin
-    # (url(icons.png) would become url(/icons.png)). This has to be set here
-    # rather than in an initializer: sprockets-rails reads it before those run.
-    config.assets.resolve_assets_in_css_urls = false
+    # Bootstrap is written for the Sass module system's predecessor, which
+    # Dart Sass reports as deprecated on every build.
+    config.sass.quiet_deps = true
+    config.sass.silence_deprecations = %w[import global-builtin color-functions]
 
     # Set Time.zone default to the specified zone and make Active Record auto-convert to this zone.
     # Run "rake -D time" for a list of tasks for finding time zone names. Default is UTC.

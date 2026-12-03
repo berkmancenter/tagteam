@@ -4,11 +4,10 @@
   %td
     %ul.list-unstyled
       - hub_user.roles.where(authorizable_type: 'Hub', authorizable_id: @hub.id).each do |r|
-        .role.checkbox
+        %li.role.form-check
           - role_att = "#{r.name}:#{hub_user.id}"
-          = label_tag role_att do
-            - if current_user && current_user.is?(:owner, @hub) && current_user != hub_user
-              = check_box_tag "roles_to_remove[]", role_att, false, id: role_att
-            - else
-              = check_box_tag 'cannot_remove', 1, false, disabled: true
-            = Hub::DELEGATABLE_ROLES_HASH[r.name.to_sym][:name]
+          - if current_user && current_user.is?(:owner, @hub) && current_user != hub_user
+            = check_box_tag 'roles_to_remove[]', role_att, false, id: role_att, class: 'form-check-input'
+          - else
+            = check_box_tag 'cannot_remove', 1, false, id: role_att, disabled: true, class: 'form-check-input'
+          = label_tag role_att, Hub::DELEGATABLE_ROLES_HASH[r.name.to_sym][:name], class: 'form-check-label'

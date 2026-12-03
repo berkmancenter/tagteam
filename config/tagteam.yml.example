@@ -103,7 +103,6 @@ default_action_cache_time: 1800
 social_links:
 - twitter
 - facebook
-- google_plus
 
 ###################
 # Tagging

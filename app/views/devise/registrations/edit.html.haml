@@ -1,38 +1,36 @@
-.center-block.devise-form
+.mx-auto.devise-form
   %h2
     Edit #{resource_name.to_s.humanize}
   = form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f|
     = render 'devise/shared/error_messages', resource: resource
-    .form-group
-      = f.label :username
+    .mb-3
+      = f.label :username, class: 'form-label'
       = f.text_field :username, autofocus: true, class: "form-control"
-    .form-group
-      = f.label :email
-      %br/
+    .mb-3
+      = f.label :email, class: 'form-label'
       = f.email_field :email, class: "form-control"
     - if devise_mapping.confirmable? && resource.pending_reconfirmation?
       %div
         Currently waiting confirmation for: #{resource.unconfirmed_email}
-    .form-group
-      = f.label :password
+    .mb-3
+      = f.label :password, class: 'form-label'
       = f.password_field :password, autocomplete: "off", class: "form-control"
-      %span.help-block Leave blank if you don't want to change it
+      %span.form-text Leave blank if you don't want to change it
       - if @minimum_password_length
         %br/
         %em
           = @minimum_password_length
           characters minimum
-    .form-group
-      = f.label :password_confirmation
-      %br/
+    .mb-3
+      = f.label :password_confirmation, class: 'form-label'
       = f.password_field :password_confirmation, autocomplete: "off", class: "form-control"
     %hr/
-    .form-group
-      = f.label :current_password
+    .mb-3
+      = f.label :current_password, class: 'form-label'
       = f.password_field :current_password, autocomplete: "off", class: 'form-control'
-      %span.help-block We need your current password to confirm your changes
+      %span.form-text We need your current password to confirm your changes
     .actions
-      = f.submit "Update", class: "btn btn-primary btn-block"
+      = f.submit "Update", class: "btn btn-primary w-100"
   %hr/
   %h3 Remove my account
   %p.alert.alert-danger
@@ -41,8 +39,8 @@
     You can do this through the Team tab of your hubs.
     %br
     %br
-    You can also export all your data before removing it using the #{ link_to('Export section', export_import_path) }</a>.
+    You can also export all your data before removing it using the #{ link_to('Export section', export_import_path) }.
 
-    #{button_to "Remove my account", users_selfremove_path, data: { confirm: "Are you sure?" }, method: :post, class: "btn"}
+    #{button_to "Remove my account", users_selfremove_path, data: { confirm: "Are you sure?" }, method: :post, class: "btn btn-danger"}
 
   = link_to "Back", :back

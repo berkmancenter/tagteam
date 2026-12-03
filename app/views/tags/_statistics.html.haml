@@ -9,13 +9,12 @@
   = render partial: 'tag_statistics', locals: { tag_prefix: prefixed_tags.first[0], tag_count: prefixed_tags.first[1] }
 
   - if prefixed_tags.size > 1
-    .panel-group#accordion{ role: 'tabllist', 'aria-multiselectable' => 'true' }
-      .panel.panel-default
-        .panel-heading#additional-tags-heading{ role: 'tab' }
-          %h4.panel-title
-            %a{ role: 'button', 'data-toggle' => 'collapse', 'data-parent' => '#accordion', href: '#additional-tags', 'aria-expanded' => 'true', 'aria-controls' => 'additional-tags' }
-              Additional tag statistics
-        .panel-collapse.collapse#additional-tags{ role: 'tabpanel', 'aria-labelledby' => 'additional-tags-heading' }
-          .panel-body
+    .accordion.mb-3#accordion
+      .accordion-item
+        %h4.accordion-header#additional-tags-heading
+          %button.accordion-button.collapsed{ type: 'button', 'data-bs-toggle': 'collapse', 'data-bs-target': '#additional-tags', 'aria-expanded': 'false', 'aria-controls': 'additional-tags' }
+            Additional tag statistics
+        .accordion-collapse.collapse#additional-tags{ 'aria-labelledby': 'additional-tags-heading', 'data-bs-parent': '#accordion' }
+          .accordion-body
             - prefixed_tags.drop(1).each do |tag_prefix, tag_count|
               = render partial: 'tag_statistics', locals: { tag_prefix: tag_prefix, tag_count: tag_count }

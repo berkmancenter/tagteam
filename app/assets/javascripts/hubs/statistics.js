@@ -1,15 +1,14 @@
-$('#active-taggers-month, #active-taggers-year')
-  .live({ change: fetchActiveHubTaggers })
+/* globals $ */
+$(document).on('change', '#active-taggers-month, #active-taggers-year', fetchActiveHubTaggers)
 
-function fetchActiveHubTaggers (e) {
-  var elem = $(this);
-  var month = $('#active-taggers-month').val();
-  var year = $('#active-taggers-year').val();
-  var form = elem.parents('form').first();
-  var loader = $('<img src="/images/loader.gif">');
+function fetchActiveHubTaggers () {
+  var month = $('#active-taggers-month').val()
+  var year = $('#active-taggers-year').val()
+  var form = $(this).parents('form').first()
+  var loader = $('<img src="/images/loader.gif">')
 
-  if (year != 'false') {
-    form.find('p').first().append(loader);
+  if (year !== 'false') {
+    form.find('p').first().append(loader)
 
     $.ajax({
       url: form.attr('action'),
@@ -18,16 +17,16 @@ function fetchActiveHubTaggers (e) {
         year: year
       },
       success: function (response) {
-        $('#active-taggers-period').html(response);
+        $('#active-taggers-period').html(response)
 
-        loader.remove();
+        loader.remove()
 
         if (response === 1) {
-          $('#active-taggers-label').html('tagger');
+          $('#active-taggers-label').html('tagger')
         } else {
-          $('#active-taggers-label').html('taggers');
+          $('#active-taggers-label').html('taggers')
         }
       }
-    });
+    })
   }
 }

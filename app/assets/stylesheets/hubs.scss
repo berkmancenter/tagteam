@@ -1,4 +1,3 @@
-$white: #fff;
 $dark-gray: #777;
 
 .hub-header {
@@ -15,16 +14,22 @@ $dark-gray: #777;
   position: relative;
   top: $padding-large-vertical;
 
-  .btn-default {
-    background: $white;
-    border-color: $dark-gray;
-    color: $dark-gray;
+  .btn {
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #{$dark-gray};
+    --bs-btn-color: #{$dark-gray};
+    --bs-btn-hover-bg: #e6e6e6;
+    --bs-btn-hover-border-color: #{$gray};
+    --bs-btn-hover-color: #{$gray-dark};
+    --bs-btn-active-bg: #e6e6e6;
+    --bs-btn-active-border-color: #{$gray};
+    --bs-btn-active-color: #{$gray-dark};
     margin-left: 2px;
   }
 
   .badge {
     background: $dark-gray;
-    color: $white;
+    color: #fff;
   }
 }
 
@@ -138,7 +143,7 @@ form.hub {
   white-space: nowrap;
 
   .input-group {
-    margin-top: $pill-height/8;
+    margin-top: $pill-height * .125;
   }
 
   .alter-views {
@@ -157,7 +162,7 @@ form.hub {
   }
 
   .pagination {
-    margin: $pill-height/8 0 0;
+    margin: $pill-height * .125 0 0;
   }
 
   .fa {
@@ -248,7 +253,7 @@ form.hub {
 
 .team {
   label {
-    font-size: $font-size-base;
+    font-size: $font-size-px;
     padding-bottom: 0;
   }
 }

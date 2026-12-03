@@ -1,7 +1,16 @@
 .devise-form {
-  @include make-md-column(4);
-  float: none !important;
+  padding: 0 ($grid-gutter-width * .5);
+
+  @include media-breakpoint-up(lg) {
+    width: 33.33333%;
+  }
+
+  .form-label {
+    font-weight: 400;
+    margin-bottom: 5px;
+  }
 }
-.signup-description{
+
+.signup-description {
   white-space: pre-line;
 }

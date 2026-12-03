@@ -41,6 +41,5 @@ class ImportFeedItems
       end
     end
     feed.save
-    Sidekiq::Client.enqueue(HubFeedFeedItemTagRenderer, hub_feed.id)
   end
 end

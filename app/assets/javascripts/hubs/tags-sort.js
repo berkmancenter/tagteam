@@ -1,37 +1,32 @@
 /* globals $ */
 this.observeTagSortControls = function () {
-  var sortTagsOnChange = function (e) {
+  var sortTags = function () {
     var sortBy = $('#sort-tags-by').val()
-    var sort = $('#sort-tags-direction').val()
+    var direction = $('#sort-tags-direction').val() === 'desc' ? -1 : 1
+    var list = $('#tag-cloud')
 
-    var mappingFunction = function (elem) {
-      var attributes = {}
+    var items = list.children('li').get().map(function (element) {
+      var tag = $(element).find('.tag')
 
-      attributes.frequency = $(elem).find('.tag').data('tag-frequency')
-      attributes.name = $(elem).find('.tag').data('tag-name').toString()
-
-      return attributes
-    }
-
-    var compareFunction = function (a, b) {
-      if (sortBy === 'frequency' && sort === 'desc') {
-        return (b.value.frequency - a.value.frequency) || (b.value.frequency === a.value.frequency && a.value.name.localeCompare(b.value.name))
-      } else if (sortBy === 'frequency' && sort === 'asc') {
-        return (a.value.frequency - b.value.frequency) || (b.value.frequency === a.value.frequency && a.value.name.localeCompare(b.value.name))
-      } else if (sortBy === 'alpha' && sort === 'asc') {
-        return a.value.name.localeCompare(b.value.name)
-      } else if (sortBy === 'alpha' && sort === 'desc') {
-        return b.value.name.localeCompare(a.value.name)
-      } else {
-        return null
+      return {
+        element: element,
+        frequency: Number(tag.data('tag-frequency')),
+        name: String(tag.data('tag-name'))
       }
-    }
-
-    $('#tag-cloud').detach(function () {
-      $(this).sortChildren(mappingFunction, compareFunction)
     })
+
+    items.sort(function (a, b) {
+      if (sortBy === 'frequency' && a.frequency !== b.frequency) {
+        return direction * (a.frequency - b.frequency)
+      }
+      if (sortBy === 'frequency') {
+        return a.name.localeCompare(b.name)
+      }
+      return direction * a.name.localeCompare(b.name)
+    })
+
+    list.append(items.map(function (item) { return item.element }))
   }
 
-  $('#sort-tags-by').change(sortTagsOnChange)
-  $('#sort-tags-direction').change(sortTagsOnChange)
+  $('#sort-tags-by, #sort-tags-direction').on('change', sortTags)
 }

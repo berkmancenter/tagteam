@@ -2,7 +2,7 @@
   %h3 Remix feeds
   %ul
     = render :partial => 'shared/line_items/republished_feed_choice', :collection => @republished_feeds
-  #republised-feeds-user-select.hide
+  #republised-feeds-user-select.d-none
     %h3 Only when applied by a certain user
     %ul#user_id_container
     = text_field_tag :find_user_autocomplete, '', size: 40, placeholder: 'Username or email address', class: 'form-control'
@@ -18,7 +18,7 @@
           if ($('#republised-feeds-user-select').length == 0) {
             setTimeout(showUserForm, 50);
           } else {
-            $('#republised-feeds-user-select').removeClass('hide');
+            $('#republised-feeds-user-select').removeClass('d-none');
           }
         }
         showUserForm();

@@ -1,10 +1,10 @@
 - content_for :top_panel do
-  .col-sm-12
+  .col-md-12
     %h1
       = @feed_item.title
       - unless current_user.nil?
         = link_to controls_hub_feed_feed_item_path(@hub_feed, @feed_item), class: 'control', title: 'Item actions' do
-          = fa_icon 'cog'
+          = fa_icon 'gear'
     %h4
       = items_feed_titles(@feed_item, @hub)
       = @feed_item.created_at.strftime('%F')
@@ -22,20 +22,20 @@
             data_type: 'AddTagFilter',
             tag_list: tag_list,
             class: 'add_filter_control hub_feed_item_tag_filter btn btn-success' do
-            = fa_icon 'plus-circle', text: 'Add a tag to this item'
+            = fa_icon 'circle-plus', text: 'Add a tag to this item'
         %li
           = link_to hub_feed_item_tag_filters_path(@hub, @feed_item),
             data_hub_id: @hub.id,
             data_type: 'DeleteTagFilter',
             tag_list: tag_list,
             class: 'add_filter_control hub_feed_item_tag_filter btn btn-danger' do
-            = fa_icon 'minus-circle', text: 'Remove a tag from this item'
+            = fa_icon 'circle-minus', text: 'Remove a tag from this item'
         %li
           = link_to hub_feed_item_tag_filters_path(@hub, @feed_item),
             data_hub_id: @hub.id,
             data_type: 'ModifyTagFilter',
             tag_list: tag_list,
-            class: 'add_filter_control hub_feed_item_tag_filter btn btn-default' do
+            class: 'add_filter_control hub_feed_item_tag_filter btn btn-secondary' do
             = fa_icon 'pencil', text: 'Modify a tag on this item'
         %li
           = link_to hub_feed_item_tag_filters_path(@hub, @feed_item),
@@ -43,7 +43,7 @@
             data_type: 'SupplementTagFilter',
             tag_list: tag_list,
             class: 'add_filter_control hub_feed_item_tag_filter btn btn-primary' do
-            = fa_icon 'plus-circle', text: 'Supplement a tag with a second tag on this item'
+            = fa_icon 'circle-plus', text: 'Supplement a tag with a second tag on this item'
     %h1 Tags
     .hub_feed_item_hub_feed_item_tag_filters
       = render partial: 'shared/line_items/tag',

@@ -1,0 +1,153 @@
+// What TagTeam expects of the base styles, where Bootstrap does not provide it.
+
+body {
+  overflow-y: scroll;
+}
+
+h1, h2, h3 {
+  margin-top: 20px;
+}
+
+h4, h5, h6 {
+  margin-top: 10px;
+}
+
+// A group of headings, text and forms that is not laid out in columns. Like
+// the Bootstrap 3 rows that TagTeam used for this, it keeps the margins of
+// its content inside.
+.stack {
+  display: flow-root;
+}
+
+// Headings that are part of a Bootstrap component keep its spacing.
+.accordion-header,
+.alert-heading,
+.popover-header {
+  margin-top: 0;
+}
+
+th, dt, b, strong, label {
+  font-weight: 400;
+}
+
+label {
+  margin-bottom: 5px;
+}
+
+ol, ul {
+  margin-bottom: 10px;
+  padding-left: 40px;
+}
+
+dl {
+  margin-bottom: 20px;
+}
+
+dd {
+  margin-bottom: 0;
+}
+
+// Required fields are marked on their label.
+label.required::after {
+  color: $gray-light;
+  content: " *";
+}
+
+.badge {
+  background-color: $gray-light;
+}
+
+.pagination {
+  display: inline-flex;
+  margin: 20px 0;
+  vertical-align: middle;
+}
+
+.jumbotron {
+  margin-bottom: 30px;
+  padding: 48px 0;
+}
+
+.page-header {
+  border-bottom: 1px solid $gray-lighter;
+  margin: 40px 0 20px;
+  padding-bottom: 9px;
+}
+
+// Icons take the width of their glyph.
+.fa {
+  --fa-width: auto;
+}
+
+// The popover that lists the actions for an item, a feed or a tag.
+.control-popover {
+  --bs-popover-bg: #525252;
+  --bs-popover-border-width: 0;
+  --bs-popover-body-color: #fff;
+  --bs-popover-body-padding-x: 0;
+  --bs-popover-body-padding-y: 0;
+  --bs-popover-arrow-width: 20px;
+  --bs-popover-arrow-height: 12px;
+  font-weight: 400;
+  width: 235px;
+
+  // The element's title attribute, which describes the link, not the list.
+  .popover-header {
+    display: none;
+  }
+
+  a {
+    color: #fff;
+  }
+
+  hr {
+    border-top: 0;
+    margin: 0;
+
+    & + li {
+      border-top: 1px solid $gray-lite;
+    }
+  }
+
+  ul.list-unstyled {
+    margin: 0;
+
+    li {
+      border-bottom: 1px solid $gray-lite;
+      padding: $padding-large-vertical $padding-base-horizontal;
+
+      &.top-spacer {
+        border-top: 1px solid $gray-lite;
+        margin-top: 5px;
+        padding-top: 15px;
+      }
+
+      &.bottom-spacer {
+        border-bottom: 1px solid $gray-lite;
+        margin-bottom: 5px;
+        padding-bottom: 15px;
+      }
+
+      &:first-child {
+        border-top: 0;
+      }
+
+      &:last-child {
+        border: 0;
+      }
+
+      .fa {
+        color: #fff;
+        padding-right: $padding-base-horizontal * .5;
+
+        &.text-warning {
+          color: $brand-warning;
+        }
+
+        &.text-danger {
+          color: $brand-danger;
+        }
+      }
+    }
+  }
+}

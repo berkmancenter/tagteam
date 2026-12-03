@@ -1,0 +1,18 @@
+/*
+ * Styles of the libraries TagTeam uses, followed by its own (main.scss).
+ *
+ *= require jquery-ui/core
+ *= require jquery-ui/menu
+ *= require jquery-ui/autocomplete
+ *= require jquery-ui/datepicker
+ *= require jquery-ui/button
+ *= require jquery-ui/draggable
+ *= require jquery-ui/resizable
+ *= require jquery-ui/dialog
+ *= require jquery-ui/theme
+ *= require fontawesome/css/fontawesome
+ *= require fontawesome/css/solid
+ *= require fontawesome/css/brands
+ *= require trix
+ *= require main
+ */

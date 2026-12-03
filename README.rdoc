@@ -6,7 +6,7 @@ TagTeam is an RSS / Atom / RDF aggregator with the ability to filter and remix i
 
 Items can be added directly to TagTeam "bookmarking collections" via the provided delicious-like bookmarklet, and these items can be remixed and filtered like any other item.
 
-TagTeam can aggregate content from anything that emits RSS, Atom, or RDF. This includes delicious, zotero, WordPress, twitter, mediawiki, connotea, blogger, github, and too many other applications and services to mention. It uses the feed-abstract gem, written as part of this project to create a better way of dealing with structured feeds.  feed-abstract understands some generators and does magical things - like turning twitter hashtags into actual tags on aggregated items.
+TagTeam can aggregate content from anything that emits RSS, Atom, or RDF. This includes delicious, zotero, WordPress, twitter, mediawiki, connotea, blogger, github, and too many other applications and services to mention. Its feed parser (+lib/feed_parser.rb+, built on Feedjira) reads all three formats into one common shape. It understands some generators and does magical things - like turning twitter hashtags into actual tags on aggregated items.
 
 TagTeam can import Delicious and Connotea backups directly into a bookmark collection, and will support more formats soon.
 
@@ -26,16 +26,16 @@ TagTeam can be many things to many people, allowing you to ignore or utilize its
 == System Requirements
 
 * A 'nix hosting environment,
-* postgres 9.5 or later - though mysql should work with minimal changes, it's just not tested,
-* redis 7.0 or later - for sidekiq background job processing,
-* java 8 or later - for sunspot fulltext searching (the +sunspot_solr+ gem bundles Solr 5.3.1). Tested under OpenJDK 21,
+* PostgreSQL (tested with 19; version 12 is the oldest its queries can run on),
+* Redis 7.0 or later (tested with 8.12) - for sidekiq background job processing,
+* Solr 10 (tested with 10.1) - for fulltext searching. TagTeam does not bundle Solr any more: run it as a service of its own, with the configuration in +solr/conf+,
 * ruby 4.0.10
-* node.js - JavaScript runtime used to compile the assets,
+* node.js - JavaScript runtime used to compress the JavaScript assets,
 * wget
 
 == Installation
 
-TagTeam is a fairly traditional Rails 8.1 app that needs a java daemon and redis for job tracking / management.
+TagTeam is a fairly traditional Rails 8.1 app that needs PostgreSQL, Solr for searching and redis for job tracking / management.
 
 * Install all system requirements (above).
   * Redis is really only being used as a job queue, so configuring it to write to disk isn't all that necessary.
@@ -50,10 +50,10 @@ TagTeam is a fairly traditional Rails 8.1 app that needs a java daemon and redis
   * +cp config/database.yml.example config/database.yml+ and set it up to connect to your postgres database.
 * `cp .env.development .env` and alter it as needed for your environment.
 * Set +SECRET_KEY_BASE+ in the environment of the production processes (+rails secret+ generates a value).
-* Make sure the Solr port in +config/sunspot.yml+ is the one Solr is started on, or else searching and indexing will not work.
+* Create a Solr core with the configuration in +solr/conf+, for example <tt>bin/solr create -c tagteam -d /path/to/tagteam/solr/conf</tt> on the Solr server (the +solr+ Docker image does the same with <tt>solr-precreate tagteam /path/to/tagteam/solr</tt>).
+* Point TagTeam at that core: either set its host, port and path in +config/sunspot.yml+, or set the +SOLR_URL+ environment variable (for example <tt>http://localhost:8983/solr/tagteam</tt>), which takes precedence. Searching and indexing will not work otherwise.
 * +export RAILS_ENV=production+
-* Set up databases and docs via +rails db:create db:migrate db:seed+. Use +db:migrate+ rather than +db:setup+ or +db:schema:load+: one migration creates a database function that +db/schema.rb+ cannot describe.
-* +rake sunspot:solr:start+. The Solr configuration lives in +solr/+; the rake tasks start Solr with the JVM settings in +solr/solr.in.sh+.
+* Set up databases and docs via +rails db:create db:migrate db:seed+ (or +rails db:setup+).
 * Start sidekiq (+bundle exec sidekiq -C config/sidekiq.yml+) to run scheduled tasks. Sidekiq no longer daemonises itself: run it under a process supervisor such as systemd.
 * +rake assets:precompile+
 * Start the application server: +bundle exec puma -C config/puma.rb+
@@ -62,21 +62,21 @@ TagTeam is a fairly traditional Rails 8.1 app that needs a java daemon and redis
 * Comment out the +redirect_to_https+ block at the end of +config/environments/production.rb+
   - _Remove the above before git push._
 * +rake assets:precompile+
-* In +config/sunspot.yml+, change the production solr path to +/solr/default+.
-* +redis-server+
-* +rake sunspot:solr:start+
+* Start PostgreSQL, Solr and +redis-server+
 * +bundle exec sidekiq -C config/sidekiq.yml+
 * +SECRET_KEY_BASE=$(rails secret) RAILS_ENV=production bundle exec puma -C config/puma.rb+
 
 === Upgrading an existing installation to the Ruby 4 / Rails 8 release
 
-* Install Ruby 4.0.10 and node.js, and make sure Redis is version 7.0 or later.
+This release replaces most of what TagTeam is built on, and it is meant to be installed fresh: no path is provided for carrying the data of an older installation over. What changed for whoever runs it:
+
+* Install Ruby 4.0.10 and node.js. Redis has to be version 7.0 or later; see the system requirements for PostgreSQL and Solr.
 * The application server is now Puma instead of Unicorn (Unicorn does not run on Ruby 4). Translate your +config/unicorn.rb+ settings into the environment variables read by +config/puma.rb+ and update your init scripts.
-* Sidekiq no longer supports Redis namespaces, so +redis_namespace+ was removed from +config/tagteam.yml+. Let the old Sidekiq finish its queued jobs before switching over, because the new one will not see jobs stored under the old namespace. If Redis is shared with other applications, give TagTeam its own database number in +redis_host+.
+* Sidekiq no longer supports Redis namespaces, so +redis_namespace+ was removed from +config/tagteam.yml+. If Redis is shared with other applications, give TagTeam its own database number in +redis_host+.
 * Sidekiq's +-d+, +-L+ and +-P+ options are gone: update whatever starts Sidekiq.
-* The bundled Solr went from version 4 to 5.3.1 and the layout of +solr/+ changed. Stop the old Solr, deploy, start the new one and rebuild the index with +rake sunspot:reindex+.
-* Clear the cache (+rake tmp:cache:clear+) and recompile the assets.
-* Everybody will have to log in again once, because session cookies are now signed differently. For the same reason, confirmation, password reset and unlock links that were emailed before the upgrade stop working and have to be requested again.
+* Solr is no longer bundled and started with rake tasks (+rake sunspot:solr:start+ is gone, and Java is not needed on the application server). Run Solr 10 as a service of its own, create a core from +solr/conf+ as described above, and build the index with +rake sunspot:reindex+.
+* The +google_plus+ entry of +social_links+ in +config/tagteam.yml+ is ignored: the service no longer exists.
+* The interface is built on Bootstrap 5, Font Awesome 7, jQuery 4 with jQuery UI, and the Trix rich text editor (in place of CKEditor). Recompile the assets (+rake assets:precompile+) and clear the cache (+rake tmp:cache:clear+).
 
 == Testing
 
@@ -86,11 +86,12 @@ The feature specs drive a headless Chromium, which must be installed.
 
 == Development
 
-The only thing you need is +Docker+ (https://docs.docker.com/install/) and +Docker Compose+ (https://docs.docker.com/compose/install/).
+The only thing you need is +Docker+ with Docker Compose (https://docs.docker.com/get-docker/).
 
-* Install Docker and Docker Compose
-* Run +docker-compose up+ and wait until it sets up everything
+* Run <tt>docker compose up</tt> and wait until it sets up everything: PostgreSQL, Redis, Solr (with a +tagteam+ core created from +solr/conf+) and the application
 * The app will be available on http://localhost:3000
+
+The front-end libraries come from gems (Bootstrap, bootstrap_form, jQuery UI, Trix), except jQuery and Font Awesome, which are vendored under +vendor/assets+. Stylesheets are compiled with Dart Sass (+dartsass-sprockets+): there is no JavaScript build step.
 
 == Caching
 

@@ -4,7 +4,7 @@
   = render partial: 'hub_feeds/tabs', locals: { active: 'items' }
 - content_for :tab_content do
   .hub-item-view.row
-    .alter-views.col-md-12
+    .alter-views.col-lg-12
       Sort by:
       \#{sortable_link('Date tagged', (params[:sort] || 'created_at'), (params[:order] || 'asc'), 'hub_feed_feed_items_path')}
       \#{sortable_link('Date published', (params[:sort] || 'date_published'), (params[:order] || 'asc'), 'hub_feed_feed_items_path')}

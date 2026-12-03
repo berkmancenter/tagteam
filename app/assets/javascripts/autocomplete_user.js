@@ -1,8 +1,9 @@
 /* global $ */
 $.extend({
   observeSearchSelectControl () {
-    $('.search_select_control').live({
-      click (e) {
+    $(document)
+      .off('click.searchSelect')
+      .on('click.searchSelect', '.search_select_control', function (e) {
         e.preventDefault();
 
         var container = $(this).closest('ul');
@@ -12,8 +13,7 @@ $.extend({
         if (container.children('li').length === 0) {
           $('input#add_roles').prop('disabled', true);
         }
-      }
-    });
+      });
   },
 
   observeAutocomplete (url, rootId, paramName, containerId, elementClass, singleValue) {
@@ -25,13 +25,23 @@ $.extend({
       return split(term).pop();
     }
 
-    $(rootId)
-      .live('keydown', function (event) {
-        if (event.keyCode === $.ui.keyCode.TAB && $(this).data('autocomplete').menu.active) {
+    // One set of handlers for each field, however often this is called.
+    const namespace = '.userAutocomplete' + rootId.replace(/\W/g, '');
+
+    $(document)
+      .off(namespace)
+      .on('keydown' + namespace, rootId, function (event) {
+        var autocomplete = $(this).autocomplete('instance');
+
+        if (event.keyCode === $.ui.keyCode.TAB && autocomplete && autocomplete.menu.active) {
           event.preventDefault();
         }
       })
-      .live('focus', function () {
+      .on('focusin' + namespace, rootId, function () {
+        if ($(this).autocomplete('instance')) {
+          return;
+        }
+
         $(this)
           .autocomplete({
             source (request, response) {
@@ -49,14 +59,14 @@ $.extend({
               return false;
             },
             select (event, ui) {
-              if (typeof singleValue != 'undefined' && singleValue === true) {
+              if (singleValue === true) {
                 $(containerId).empty();
               }
-              
+
               const node = $('<li>').attr('class', elementClass);
-              $(node).html($('<input name="' + paramName + '[]" type="hidden" />').val(ui.item.value))
-              $(node).append(ui.item.label);
-              $(node).append('<span class="search_select_control"> X </span>');
+              node.append($('<input type="hidden" />').attr('name', paramName + '[]').val(ui.item.value));
+              node.append(document.createTextNode(ui.item.label));
+              node.append('<span class="search_select_control"> X </span>');
               $(containerId).show().append(node);
               $('input#add_roles').prop('disabled', false);
               this.value = '';

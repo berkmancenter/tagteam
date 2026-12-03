@@ -7,8 +7,8 @@
     #admin-pagination
       = render partial: 'shared/paginate', object: @hubs, as: :results
     %br
-    .col-xs-2.selectContainer
-      %select.form-control#select-action{ name: 'Action', title: 'Action' }
+    .col-2.selectContainer
+      %select.form-select#select-action{ name: 'Action', title: 'Action' }
         %option{ selected: 'selected', value: '' } Select Action
         %option{ value: 'Delete' } Delete
     = link_to 'Apply', 'javascript:void(0)', class: 'btn btn-primary', id: 'bulk-action'

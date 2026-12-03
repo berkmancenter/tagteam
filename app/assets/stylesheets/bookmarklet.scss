@@ -20,10 +20,17 @@
   width: 100%;
   text-align: center;
   ul {
-    display: inline-block;
+    display: inline-flex;
   }
 }
-.add-item-submit {
+
+// The submit button sits next to the title of the page, above the form.
+.feed-item-form .tab-pane {
   position: relative;
-  bottom: 70px;
+}
+
+.add-item-submit {
+  position: absolute;
+  right: 0;
+  top: -70px;
 }

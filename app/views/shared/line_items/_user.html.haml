@@ -3,7 +3,7 @@
     = link_to 'delete',
       user_path(user),
       method: :delete,
-      confirm: 'Are you sure?',
+      data: { confirm: 'Are you sure?' },
       title: 'Delete this user'
   %td
     = link_to(user.username, user)
@@ -17,14 +17,14 @@
       = link_to 'resend confirmation',
         resend_confirmation_token_user_path(user),
         method: :post,
-        confirm: 'Resend confirmation email to user?'
+        data: { confirm: 'Resend confirmation email to user?' }
   %td
     - if user.access_locked?
       Yes!
       = link_to 'resend unlock request',
         resend_unlock_token_user_path(user),
         method: :post,
-        confirm: 'Resend unlock email to user?'
+        data: { confirm: 'Resend unlock email to user?' }
   %td
     = user.last_sign_in_at.try { |u| u.strftime('%Y-%m-%d %H:%M %p') }
   %td

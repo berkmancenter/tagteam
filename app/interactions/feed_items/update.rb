@@ -42,8 +42,10 @@ module FeedItems
       changes
     end
 
+    # A plain String: the result is passed to a background job, and a job's
+    # arguments have to be JSON types.
     def strip_tags(string)
-      ActionController::Base.helpers.strip_tags(string)
+      ActionController::Base.helpers.strip_tags(string)&.to_str
     end
   end
 end

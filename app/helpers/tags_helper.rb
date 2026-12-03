@@ -43,7 +43,7 @@ module TagsHelper
     if options[:allow_remove].present?
       if hub_filter_possible?(:add, params, current_user) || feed_filter_possible?(params, current_user) || item_filter_possible?(params, current_user)
         remove_tag_link = link_to_tag_filter(
-          fa_icon('times', class: 'tag-remover'),
+          fa_icon('xmark', class: 'tag-remover'),
           'Delete',
           hub: @hub,
           item: @feed_item,

@@ -1,11 +1,7 @@
 /* globals $ */
-$('.hub_feed_more_control, .republished_feed_more_control')
-  .live({ click: toggleListItemMetadata })
-
-$('.bookmark-collections-toggler')
-  .live({
-    click: toggleAllBookmarkCollections
-  })
+$(document)
+  .on('click', '.hub_feed_more_control, .republished_feed_more_control', toggleListItemMetadata)
+  .on('click', '.bookmark-collections-toggler', toggleAllBookmarkCollections)
 
 function toggleListItemMetadata (e) {
   e.preventDefault()
@@ -21,38 +17,32 @@ function toggleListItemMetadata (e) {
 
 function hideListItemMetadata (element) {
   element.removeClass('more_details_included')
-  element.closest('li').find('.metadata').addClass('hidden')
+  element.closest('li').find('.metadata').addClass('d-none')
   element.find('.fa').removeClass('fa-caret-down').addClass('fa-caret-right')
 }
 
 function showListItemMetadata (element) {
   element.addClass('more_details_included')
-  element.closest('li').find('.metadata').removeClass('hidden')
+  element.closest('li').find('.metadata').removeClass('d-none')
   element.find('.fa').removeClass('fa-caret-right').addClass('fa-caret-down')
 }
 
 function toggleAllBookmarkCollections (e) {
-  e.preventDefault();
+  e.preventDefault()
 
-  var toggler = $(this);
+  var toggler = $(this)
+  var opening = !toggler.hasClass('more_details_all_open')
 
-  if (toggler.hasClass('more_details_all_open')) {
-    $('.hub_feed_more_control, .republished_feed_more_control').each(function (index, el) {
-      var element = $(el);
+  $('.hub_feed_more_control, .republished_feed_more_control').each(function (index, el) {
+    if (opening) {
+      showListItemMetadata($(el))
+    } else {
+      hideListItemMetadata($(el))
+    }
+  })
 
-      hideListItemMetadata(element);
-    });
-
-    toggler.removeClass('more_details_all_open');
-    toggler.find('.fa').removeClass('fa-caret-down').addClass('fa-caret-right')
-  } else {
-    $('.hub_feed_more_control, .republished_feed_more_control').each(function (index, el) {
-      var element = $(el);
-
-      showListItemMetadata(element);
-    });
-
-    toggler.addClass('more_details_all_open');
-    toggler.find('.fa').removeClass('fa-caret-right').addClass('fa-caret-down');
-  }
+  toggler.toggleClass('more_details_all_open', opening)
+  toggler.find('.fa')
+    .toggleClass('fa-caret-down', opening)
+    .toggleClass('fa-caret-right', !opening)
 }

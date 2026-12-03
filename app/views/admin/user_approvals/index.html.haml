@@ -19,12 +19,10 @@
           %td= user.signup_reason
           %td
             = link_to admin_user_approval_approve_path(user), class: 'btn btn-success' do
-              %span.glyphicon.glyphicon-ok
-              Approve
+              = fa_icon 'check', text: 'Approve'
           %td
             = link_to admin_user_approval_deny_path(user), class: 'btn btn-danger',
-              confirm: 'Are you sure you want to delete this user?' do
-              %span.glyphicon.glyphicon-remove
-              Deny
+              data: { confirm: 'Are you sure you want to delete this user?' } do
+              = fa_icon 'xmark', text: 'Deny'
 - else
   .alert.alert-info No users are currently waiting for approval.

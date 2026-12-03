@@ -65,8 +65,8 @@ h1.title {
     h3 {
       margin-bottom: $padding-small-vertical;
     }
-    .fa-arrow-circle-right {
-      font-size: ceil($font-size-base * 1.4);
+    .fa-circle-arrow-right {
+      font-size: 20px;
     }
   }
   .fa {
@@ -74,7 +74,7 @@ h1.title {
   }
 
   .hub {
-    .fa-archive {
+    .fa-box-archive {
       margin-top: 2px;
       color: $brand-success;
     }
@@ -91,7 +91,7 @@ h1.title {
   .fa-pencil:hover {
     color: $brand-warning;
   }
-  .fa-remove:hover {
+  .fa-xmark:hover {
     color: $brand-danger;
   }
   .fa {

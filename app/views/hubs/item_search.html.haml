@@ -4,29 +4,24 @@
   = render partial: 'hubs/tabs', locals: { active: 'items' }
 - content_for :tab_content do
   .hub-item-view.row
-    .alter-views.col-md-12
+    .alter-views.col-lg-12
       Sort by:
       - [{ key: 'Date tagged', default: 'desc' },{ key: 'Date published', default: 'desc' }].each do |option|
         \#{sortable_link(option[:key], params[:sort] || 'Date tagged', params.has_key?(:sort) && params[:sort] == option[:key] ? params[:order] : option[:default], 'item_search_hub_path', { q: params[:q] })} 
   .nicely-padded
     %h1 Search
     = form_tag(item_search_hub_path(@hub), method: :get, id: 'hub_search_form') do
-      .form-group
+      .mb-3
         .input-group
           = text_field_tag :q, params[:q], size: 50, placeholder: 'Search this hub', class: 'form-control'
-          %span.input-group-btn
-            = submit_tag('Search', class: 'btn btn-success')
+          = submit_tag('Search', class: 'btn btn-success')
       .search-date-range-elements
         .search-date-range-element
-          %span.form-label
-            %span.control-label
-              Date tagged
+          %span.form-label Date tagged
           = text_field_tag :last_updated_from, params[:last_updated_from], class: 'datepicker form-control', placeholder: 'from'
           = text_field_tag :last_updated_to, params[:last_updated_to], class: 'datepicker form-control', placeholder: 'to'
         .search-date-range-element
-          %span.form-label
-            %span.control-label
-              Date published
+          %span.form-label Date published
           = text_field_tag :date_published_from, params[:date_published_from], class: 'datepicker form-control', placeholder: 'from'
           = text_field_tag :date_published_to, params[:date_published_to], class: 'datepicker form-control', placeholder: 'to'
       - unless @modify_tag_filters.any? || @search.results.empty?
@@ -46,7 +41,7 @@
     - elsif @search.results.empty?
       %h3 Nothing. Please try a different term.
     - else
-      .row
+      .stack
         .nicely-padded
           = render partial: 'shared/paginate', locals: { results: @search.results }
           %h2

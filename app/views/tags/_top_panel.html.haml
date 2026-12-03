@@ -1,4 +1,4 @@
-.col-sm-8
+.col-md-8
   %h1
     Tag "
     %em>= tag
@@ -11,12 +11,12 @@
         #{tag_description.present? ? tag_description : 'Add a description'}
       = link_to '#', title: 'Edit this hub tag description', id: 'update-tag-description' do
         = fa_icon 'pencil'
-      %textarea#tag-description.hidden.noEditor{placeholder: 'Add a description'}
+      %textarea#tag-description.d-none.noEditor{placeholder: 'Add a description'}
         #{tag_description}
-      = link_to hub_tag_description_url(hub, tag.name), title: 'Update this hub tag description', id: 'submit-tag-description', class: 'hidden' do
+      = link_to hub_tag_description_url(hub, tag.name), title: 'Update this hub tag description', id: 'submit-tag-description', class: 'd-none' do
         = fa_icon 'check'
-      = link_to '#', title: 'Cancel editing this hub tag description', id: 'cancel-tag-description', class: 'hidden' do
-        = fa_icon 'close'
+      = link_to '#', title: 'Cancel editing this hub tag description', id: 'cancel-tag-description', class: 'd-none' do
+        = fa_icon 'xmark'
       - if @old_tag_description.present?
         %p.old-description
           An active hub-wide filter is changing tag <span class="tag">#{@tag_filter.tag.name}</span> to <span class="tag">#{@tag_filter.new_tag.name}</span>. The old tag, <span class="tag">#{@tag_filter.tag.name}</span>, had an accompanying definition. Would you like to move that definition to this page? #{link_to 'Yes', hub_tag_description_url(hub, tag.name), title: 'Apply this description.', id: 'apply-old-description', 'data-old-value': @old_tag_description.description}
@@ -26,19 +26,19 @@
         #{tag_description}
 
 
-.col-sm-4
-  .export-menu.text-right
-    = link_to hub_tag_rss_path(hub, tag.name), title: 'An RSS feed of all items in this hub, with tag filters applied.', class: 'btn btn-default' do
+.col-md-4
+  .export-menu.text-end
+    = link_to hub_tag_rss_path(hub, tag.name), title: 'An RSS feed of all items in this hub, with tag filters applied.', class: 'btn btn-secondary' do
       = image_tag('protocol_rss.png', width: 12, height: 12)
       RSS
       %span.badge
         = FeedSubscriber.count_for(hub_tag_rss_path(hub, tag.name))
-    = link_to hub_tag_atom_path(hub, tag.name), title: 'An Atom feed of all items in this hub, with tag filters applied.', class: 'btn btn-default' do
+    = link_to hub_tag_atom_path(hub, tag.name), title: 'An Atom feed of all items in this hub, with tag filters applied.', class: 'btn btn-secondary' do
       = image_tag('protocol_atom.png', width: 12, height: 12)
       ATOM
       %span.badge
         = FeedSubscriber.count_for(hub_tag_atom_path(hub, tag.name))
-    = link_to hub_tag_json_path(hub, tag.name, callback: 'callback'), title: 'jsonp of all items in this hub, with tag filters applied.', class: 'btn btn-default' do
+    = link_to hub_tag_json_path(hub, tag.name, callback: 'callback'), title: 'jsonp of all items in this hub, with tag filters applied.', class: 'btn btn-secondary' do
       = image_tag('protocol_json.png', width: 12, height: 12)
       JSON
       %span.badge

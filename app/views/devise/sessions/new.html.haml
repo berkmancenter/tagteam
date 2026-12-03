@@ -1,20 +1,17 @@
-.center-block.devise-form
+.mx-auto.devise-form
   %h2 Sign in
   = form_for(resource, as: resource_name, url: session_path(resource_name)) do |f|
-    .form-group
-      = f.label :login
-      %br/
+    .mb-3
+      = f.label :login, class: 'form-label'
       = f.text_field :login, autofocus: true, class: "form-control"
-    .form-group
-      = f.label :password
-      %br/
+    .mb-3
+      = f.label :password, class: 'form-label'
       = f.password_field :password, autocomplete: "off", class: "form-control"
     - if devise_mapping.rememberable?
-      .checkbox
-        = f.label :remember_me do
-          = f.check_box :remember_me
-          Remember me
-    .form-group
-      = f.submit "Log in", class: "btn btn-primary btn-block"
+      .form-check.mb-3
+        = f.check_box :remember_me, class: 'form-check-input'
+        = f.label :remember_me, 'Remember me', class: 'form-check-label'
+    .mb-3
+      = f.submit "Log in", class: "btn btn-primary w-100"
   %hr/
   = render "devise/shared/links"

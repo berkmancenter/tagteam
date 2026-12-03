@@ -1,12 +1,3 @@
-body {
-  font-weight: 300;
-  overflow-y: scroll;
-}
-
-th, dt, b, strong, label {
-  font-weight: 400;
-}
-
 .fa {
   font-size: $font-size-large;
   color: $gray-light;
@@ -20,9 +11,10 @@ th, dt, b, strong, label {
 
 .navbar {
   font-weight: normal;
-  margin-bottom: 0;
-  &.navbar-static-top {
-    z-index: 2;
+
+  .nav-link {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
   }
 
   .welcome {
@@ -35,6 +27,10 @@ th, dt, b, strong, label {
 
   .navbar-brand {
     font-weight: 300;
+
+    .fa {
+      color: inherit;
+    }
   }
 }
 
@@ -49,7 +45,7 @@ th, dt, b, strong, label {
     color: $gray;
   }
   .separator {
-    margin: 0 0.5*$padding-small-horizontal;
+    margin: 0 $padding-small-horizontal * .5;
 
     .fa {
       font-size: $font-size-small;
@@ -64,6 +60,8 @@ th, dt, b, strong, label {
 .nav-pills.nav-stacked {
 
   > li {
+    display: block;
+    position: relative;
     margin-top: 0;
     height: $pill-height;
     line-height: $pill-height;
@@ -93,6 +91,10 @@ th, dt, b, strong, label {
     &.active {
       font-weight: 500;
       background-color: $brand-primary;
+
+      > a {
+        color: #fff;
+      }
 
       &:after {
         height: 0;
@@ -147,11 +149,13 @@ th, dt, b, strong, label {
 
     > a {
       display: inline-block;
+      position: relative;
       white-space: nowrap;
       padding: 0 $nav-pill-padding-horizontal;
 
       &:hover {
         background-color: transparent;
+        text-decoration: none;
       }
 
       &:nth-child(2) {
@@ -160,7 +164,7 @@ th, dt, b, strong, label {
 
       &.doc-control {
         float: right;
-        width: 100 - $nav-pill-link-percent-width;
+        width: 100% - $nav-pill-link-percent-width;
 
         &:hover {
           .fa {
@@ -170,7 +174,7 @@ th, dt, b, strong, label {
 
         .fa {
           position: relative;
-          top: $font-size-base / 7;
+          top: 2px;
           color: transparent;
 
         }
@@ -185,8 +189,8 @@ th, dt, b, strong, label {
   right: -1*$arrow-width;
   width: 0;
   height: 0;
-  border-top: $pill-height/2 solid transparent;
-  border-bottom: $pill-height/2 solid transparent;
+  border-top: $pill-height * .5 solid transparent;
+  border-bottom: $pill-height * .5 solid transparent;
   border-left: $arrow-width solid $brand-primary;
   display: none;
   z-index: 10;
@@ -269,11 +273,12 @@ th, dt, b, strong, label {
     }
 
     div.nicely-padded {
-      padding-top: 2.5*$padding-large-vertical;
-      padding-bottom: 2*$padding-large-vertical;
-      @include make-md-column-offset(1);
-      @include make-md-column(11);
-      padding-right: percentage((1 / $grid-columns));
+      padding: 2.5*$padding-large-vertical ($grid-gutter-width * .5) 2*$padding-large-vertical;
+
+      @include media-breakpoint-up(lg) {
+        margin-left: 8.33333%;
+        padding-right: 8.33333%;
+      }
     }
 
     .pagination {
@@ -324,60 +329,6 @@ th, dt, b, strong, label {
   margin-top: $padding-large-vertical;
 }
 
-.bt-wrapper {
-  color: white;
-  font-weight: normal;
-
-  a {
-    color: white;
-  }
-
-  hr {
-    border-top: 0;
-    & + li {
-      border-top: 1px solid lighten($gray, 10%);
-    }
-  }
-  ul.list-unstyled {
-    margin: 0;
-
-    li {
-      padding: $padding-large-vertical $padding-base-horizontal;
-      border-bottom-color: lighten($gray, 10%);
-      &.top-spacer {
-        border-top: 1px solid lighten($gray, 10%);
-        margin-top: 5px;
-        padding-top: 15px;
-      }
-      &.bottom-spacer {
-        border-bottom: 1px solid lighten($gray, 10%);
-        margin-bottom: 5px;
-        padding-bottom: 15px;
-      }
-
-      &:first-child {
-        border-top: 0;
-      }
-
-      &:last-child {
-        border: 0;
-      }
-
-      .fa {
-        padding-right: 0.5*$padding-base-horizontal;
-        color: white;
-
-        &.text-warning {
-          color: $brand-warning;
-        }
-        &.text-danger {
-          color: $brand-danger;
-        }
-      }
-    }
-  }
-}
-
 .btn {
   .fa {
     color: white;
@@ -405,7 +356,7 @@ th, dt, b, strong, label {
 
   .active {
     span {
-      font-weight: bold;
+      font-weight: 500;
     }
   }
 }
@@ -413,9 +364,8 @@ th, dt, b, strong, label {
 .pagination-counts,
 .pagination-per-page {
   display: inline-block;
-  position: relative;
-  top: -1.2em;
   padding-left: $padding-base-horizontal;
+  vertical-align: middle;
 }
 
 #new_tag_container {
@@ -453,24 +403,34 @@ body > .container {
     white-space: nowrap;
   }
 
-  div.row.export-formats {
-    margin-top: 0.8em;
+  .export-formats-rule {
+    margin-top: 1em;
+  }
 
-    div {
-      padding: 0 0.4em;
+  // RSS | ATOM | JSON, spread over the width of the popover.
+  .export-formats {
+    display: flex;
+
+    a {
+      flex: 1;
       text-align: center;
+      white-space: nowrap;
 
       &:nth-of-type(2) {
-        &:after, &:before {
+        flex: 0 0 auto;
+
+        &::after,
+        &::before {
           color: $gray-lite;
           content: "|";
         }
-        &:after {
+
+        &::after {
           margin-left: $popup-export-spacer-margin;
         }
-        &:before {
-          margin-left: -1*$popup-export-spacer-margin;
-          padding-right: $popup-export-spacer-margin;
+
+        &::before {
+          margin-right: $popup-export-spacer-margin;
         }
       }
 
@@ -487,38 +447,43 @@ body > .container {
   .tag_filter {
     &.delete {
       .filter-action {
-        color: lighten($brand-danger, 15%);
+        color: #ff3672;
       }
     }
 
     &.modify {
       .filter-action {
-        color: lighten($gray, 30%);
+        color: #a1a1a1;
       }
     }
 
     &.add {
       .filter-action {
-        color: lighten($brand-success, 5%);
+        color: #99cc53;
       }
     }
   }
 }
 
-abbr[title="required"] {
-  border: 0;
-  color: $gray-light;
+// The text below a form field.
+.form-text {
+  display: block;
 }
 
-.help-block {
-  color: $gray-lite;
-  font-size: 0.9em;
-  margin-top: 2px;
-}
+// A role that can be granted, with its description below its name.
+.grant_roles .role {
+  .form-check {
+    margin-bottom: 3 * $padding-large-vertical;
+  }
 
-.control-label {
-  font-weight: 300;
-  margin-bottom: 2px;
+  .form-check-label {
+    padding-bottom: 0;
+  }
+
+  .form-text {
+    font-size: $font-size-h3 * .9;
+    margin-top: 0;
+  }
 }
 
 .btn-lg {

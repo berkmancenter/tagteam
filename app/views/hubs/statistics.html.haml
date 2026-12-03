@@ -6,7 +6,7 @@
   - cache("hub-stats-#{@hub.try(:id)}", :expires_in => 6.hours ) do
     .nicely-padded.statistics
       %h1 Statistics
-      .row
+      .stack
         %h2
           Tags
         %p

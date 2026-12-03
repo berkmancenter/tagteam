@@ -1,71 +1,128 @@
+// TagTeam's look for the jQuery UI widgets it uses: dialogs, the
+// autocomplete menu and the date picker. These rules adjust the base theme.
+
+.ui-widget {
+  font-family: $font-family-sans-serif;
+  font-size: $font-size-px;
+
+  input, select, textarea, button {
+    font-family: $font-family-sans-serif;
+  }
+}
+
+.ui-corner-all {
+  border-radius: 0;
+}
+
 .ui-widget-header {
+  background: $brand-success;
   border: 0;
+  color: #fff;
 }
 
 .ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
   font-weight: 300;
 }
 
+.ui-state-active, .ui-widget-content .ui-state-active {
+  background: $brand-primary;
+  border-color: $brand-primary;
+  color: #fff;
+}
+
+.ui-widget-overlay {
+  background: #616161;
+  opacity: .45;
+}
+
 .ui-widget-content {
   border-width: 0;
+  color: #000;
+
   a {
+    color: #000;
     text-decoration: underline;
 
     &.btn-primary {
-      color: white;
+      color: #fff;
+      text-decoration: none;
     }
   }
 }
 
 .ui-dialog {
+  border: 1px solid $gray-lightish;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, .3);
+  padding: 0;
+  // Above the page, whose header and popovers have a z-index too.
+  z-index: 1060;
+
   .ui-dialog-title {
     float: none;
     font-size: $font-size-large;
     font-weight: normal;
   }
+
   .ui-dialog-titlebar {
     padding: 0.8em 1em;
     text-align: center;
   }
-  .ui-dialog-titlebar-close {
-    width: 30px;
-    height: 30px;
-    top: 1em;
-    right: 0.6em;
-    padding: 0;
 
-    &.ui-state-hover {
-      border-width: 0;
-      background-image: none;
-      background-color: transparent;
+  .ui-dialog-titlebar-close {
+    background: transparent;
+    border: 0;
+    height: 30px;
+    margin-top: -15px;
+    padding: 0;
+    right: 0.6em;
+    top: 50%;
+    width: 30px;
+
+    .ui-icon {
+      display: none;
+    }
+
+    &::before {
+      color: #fff;
+      content: "×";
+      display: block;
+      font-size: 32px;
+      font-weight: 300;
+      height: 30px;
+      left: 0;
+      line-height: 28px;
+      position: absolute;
+      text-align: center;
+      text-indent: 0;
+      top: 0;
+      width: 30px;
+    }
+
+    &:hover::before, &:focus::before {
       color: $gray-lighter;
     }
-    
-    span {
-      margin: 0;
-    }
+  }
 
-    .ui-icon-closethick {
-      background-image: none;
-      width: 30px;
-      height: 30px;
-      text-indent: 0;
+  .ui-dialog-content {
+    padding: 1em;
+  }
 
-      &:before {
-        content: "×";
-        display: block;
-        font-size: 3em;
-        line-height: 30px;
-        font-weight: $headings-font-weight;
-      }
+  .ui-dialog-buttonpane {
+    border-top: 1px solid $gray-lighter;
+    margin-top: 0;
+
+    button {
+      margin-left: 0.4em;
     }
   }
+
   .documentation {
     .description {
-      font-size: $font-size-base;
+      font-size: $font-size-px;
       line-height: 2em;
       padding: 2em 3em;
     }
+
     .fa {
       float: right;
       font-size: $font-size-h2;
@@ -78,19 +135,24 @@
   }
 }
 
+.ui-widget-overlay {
+  z-index: 1055;
+}
+
 .ui-autocomplete {
+  background: #ebf9ff;
   border: 1px solid $gray-lightish !important;
-  background: lighten($brand-primary, 55%) !important;
-  box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 3px 3px 0 rgba(0, 0, 0, .1);
   margin-bottom: 20px;
+  z-index: 1070;
 }
 
 .ui-datepicker {
-  padding: 0;
   background: $gray-lightest;
   border: 1px solid $gray-lightish;
-  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.1);
-  border-radius: $border-radius-base;
+  border-radius: $border-radius;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, .1);
+  padding: 0;
 
   th {
     font-weight: 400;
@@ -99,10 +161,10 @@
   select.ui-datepicker-month, select.ui-datepicker-year {
     background: $gray-lightest;
     color: $gray-dark;
-   font-weight: 300;
+    font-weight: 300;
   }
 }
 
 #ui-datepicker-div {
-  z-index: 100 !important;
+  z-index: 1070 !important;
 }

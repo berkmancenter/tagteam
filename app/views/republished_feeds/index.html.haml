@@ -6,14 +6,14 @@
   .republished_feeds.nicely-padded
     %h1
       - if current_user && (current_user.is?(%i[owner remixer], @hub) || current_user.superadmin?)
-        .pull-right
+        .float-end
           = link_to new_hub_republished_feed_path(@hub), class: 'new_object btn btn-success' do
-            = fa_icon 'plus-circle', text: 'New remix feed'
+            = fa_icon 'circle-plus', text: 'New remix feed'
       Remix feeds
     - if @republished_feeds.empty?
       %p This hub currently has no republished feeds.
     %div{ id: "republished_feed_list_#{@hub.id}" }
-      .text-right
+      .text-end
         = render partial: 'shared/paginate', object: @republished_feeds, as: :results
       %ul.republished_feeds.list-unstyled.nicely-padded
         = render partial: 'republished_feeds/list_item',

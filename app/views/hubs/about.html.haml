@@ -18,4 +18,4 @@
       = link_to 'Re-create all tags for this hub',
         recalc_all_tags_hub_path(@hub), method: :post,
         class: 'btn btn-warning',
-        confirm: 'Are you sure? This should be needed in very rare circumstances'
+        data: { confirm: 'Are you sure? This should be needed in very rare circumstances' }

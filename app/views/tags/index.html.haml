@@ -9,23 +9,22 @@
   .nicely-padded
     = render partial: 'statistics', locals: { tags: @tags, prefixed_tags: @prefixed_tags }
     %h2 Filter tags
-    .form-group
+    .mb-3
       .row
-        .col-xs-5
+        .col-5
           .input-group
             %input.form-control#filter-by{ placeholder: 'Keyword', size: '15' }
-            %span.input-group-btn
-              %a.btn.btn-primary#filter-button{ href: '#' } Filter
-        .col-sm-1
+            %a.btn.btn-primary#filter-button{ href: '#' } Filter
+        .col-md-1
           %a#reset-filter{ href: '#' } Reset
     %h2 Sort tags
     .row
-      .col-sm-3
-        %select.form-control#sort-tags-by
+      .col-md-3
+        %select.form-select#sort-tags-by
           %option{ value: 'alpha' } Alphabetical
           %option{ selected: 'selected', value: 'frequency' } Frequency
-      .col-sm-3
-        %select.form-control#sort-tags-direction
+      .col-md-3
+        %select.form-select#sort-tags-direction
           %option{ value: 'asc' } Ascending
           %option{ selected: 'selected', value: 'desc' } Descending
 

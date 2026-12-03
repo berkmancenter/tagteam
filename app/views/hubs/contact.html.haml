@@ -9,52 +9,47 @@
         = @errors
     #contact
       %h1 Contact this hub's owners
-      = semantic_form_for(:contact, url: request_rights_hub_path(@hub)) do |f|
-        = f.inputs do
-          = f.input :name, required: false
-          = f.input :email, input_html: { value: (current_user.blank? ? '' : current_user.email) }
-          = f.input :reason, required: false, as: :select, collection: [%w[Question question],
-            ['Bug report', 'bug'],
-            ['Broken feed', 'broken feed'],
-            ['Feed suggestion', 'feed suggestion'],
-            ['Request to collaborate', 'collaborate']]
-          = f.input :rights, as: :check_boxes,
-            label: "Ways you'd like to collaborate",
-            required: false,
-            hint: 'Please describe why you\'d like to collaborate in this hub in the field below.',
-            collection: ['Owner',
-              'Tagger',
-              'Feed remixer',
-              'Hub-wide tag filter adder',
-              'Hub-wide tag filter deleter',
-              'Hub-wide tag filter modifier',
-              'Hub-wide tag filter supplementer',
-              'Feed-wide tag filter manager',
-              'Item-level tag filter manager',
-              'Input feed manager',
-              'Statistics viewer']
-          = f.input :message, as: :text, input_html: { rows: 8 }
-          = recaptcha_tags
-          %br
-        = f.actions do
-          = f.action :submit, as: :button, label: 'Submit', button_html: { class: 'btn btn-primary' }
+      = bootstrap_form_for(:contact, url: request_rights_hub_path(@hub), html: { class: 'contact-form', novalidate: true }) do |f|
+        = f.text_field :name
+        = f.text_field :email, required: true, value: (current_user.blank? ? '' : current_user.email)
+        = f.select :reason, [%w[Question question],
+          ['Bug report', 'bug'],
+          ['Broken feed', 'broken feed'],
+          ['Feed suggestion', 'feed suggestion'],
+          ['Request to collaborate', 'collaborate']], { include_blank: true }
+        = f.collection_check_boxes :rights,
+          ['Owner',
+            'Tagger',
+            'Feed remixer',
+            'Hub-wide tag filter adder',
+            'Hub-wide tag filter deleter',
+            'Hub-wide tag filter modifier',
+            'Hub-wide tag filter supplementer',
+            'Feed-wide tag filter manager',
+            'Item-level tag filter manager',
+            'Input feed manager',
+            'Statistics viewer'],
+          :to_s, :to_s,
+          label: "Ways you'd like to collaborate",
+          help: "Please describe why you'd like to collaborate in this hub in the field below.",
+          wrapper: { class: 'mb-3 contact-rights' }
+        = f.text_area :message, rows: 8, required: true
+        = recaptcha_tags
+        %br
+        = f.button 'Submit', class: 'btn btn-primary'
     :javascript
       $(document).ready(function(){
         if($('#contact_reason').val() != 'collaborate'){
-          $('#contact_rights_input, #contact_why_rights_input').hide();
+          $('.contact-rights').hide();
         }
 
-        $('#contact_reason').change(function(e){
+        $('#contact_reason').on('change', function(e){
           if($(this).val() == 'collaborate'){
-            $('#contact_rights_input, #contact_why_rights_input').show('slow');
+            $('.contact-rights').show('slow');
           } else {
-            $('#contact_rights_input, #contact_why_rights_input').hide();
+            $('.contact-rights').hide();
           }
         });
 
-        $('.formtastic.contact').ajaxForm({
-          success: function(html){
-            $('.formtastic.contact').html("<p>Thanks! We'll be in touch soon.</p>");
-          }
-        });
+        $.submitInBackground('.contact-form', "Thanks! We'll be in touch soon.");
       });

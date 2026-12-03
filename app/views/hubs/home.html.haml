@@ -1,6 +1,6 @@
 = render partial: 'shared/logo'
 .row
-  #app-description.col-md-6
+  #app-description.col-lg-6
     %h2 TagTeam lets you:
     %ul
       %li Tag online resources
@@ -11,7 +11,7 @@
       %li Aggregate feeds from other sources, including other tagging platforms
       %li Create custom feed remixes
       %li and republish everything as HTML, Atom, RSS, and JSON.
-  #hub-lists.col-md-6
+  #hub-lists.col-lg-6
     - if user_signed_in?
       #user-hubs
         %h2 Your hubs
@@ -27,11 +27,11 @@
             %li
               = link_to my_hubs_path do
                 .row
-                  .col-xs-1= fa_icon "arrow-circle-right"
-                  .col-xs-11
+                  .col-1= fa_icon "circle-arrow-right"
+                  .col-11
                     %h3 See all your hubs
     #active-hubs
-      .col-xs-4.pull-right
+      .col-4.float-end
         = render partial: 'hub_search_form'
       %h2 Most active hubs
       %ul.list-unstyled.hub-list
@@ -42,8 +42,8 @@
         %li
           = link_to hubs_path do
             .row
-              .col-xs-1= fa_icon "arrow-circle-right"
-              .col-xs-11
+              .col-1= fa_icon "circle-arrow-right"
+              .col-11
                 %h3 See all hubs
 .github.row
   %p.text-center

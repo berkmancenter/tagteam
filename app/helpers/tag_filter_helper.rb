@@ -7,7 +7,7 @@ module TagFilterHelper
         role: :hub_tag_adder,
         data_type: 'AddTagFilter',
         text: 'Add a tag to every item in this hub',
-        icon: 'plus-circle',
+        icon: 'circle-plus',
         button: 'success',
         extra_class: 'force_confirm'
       },
@@ -15,7 +15,7 @@ module TagFilterHelper
         role: :hub_tag_deleter,
         data_type: 'DeleteTagFilter',
         text: 'Remove a tag from every item in this hub',
-        icon: 'minus-circle',
+        icon: 'circle-minus',
         button: 'danger'
       },
       {
@@ -23,13 +23,13 @@ module TagFilterHelper
         data_type: 'ModifyTagFilter',
         text: 'Modify a tag for every item in this hub',
         icon: 'pencil',
-        button: 'default'
+        button: 'secondary'
       },
       {
         role: :hub_tag_supplementer,
         data_type: 'SupplementTagFilter',
         text: 'Supplement a tag with a second tag for every item in this hub',
-        icon: 'plus-circle',
+        icon: 'circle-plus',
         button: 'primary'
       }
     ]

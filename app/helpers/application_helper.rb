@@ -18,7 +18,7 @@ module ApplicationHelper
     if doc_object.description.present? || (current_user&.is?(%i[superadmin documentation_admin]))
       if label_type == 'help'
         link_to(
-          raw(fa_icon('question-circle')),
+          raw(fa_icon('circle-question')),
           documentation_path(doc_object),
           class: 'doc-control dialog-show',
           title: doc_object.title
@@ -41,7 +41,9 @@ module ApplicationHelper
     options.merge!(rel: 'nofollow', target: '_blank', class: 'share_icon twitter')
     output = []
     Tagteam::Application.config.social_links.each do |social_network|
-      output << send("#{social_network}_share_link", url, options)
+      # Networks that no longer exist may still be listed in the configuration.
+      helper = "#{social_network}_share_link"
+      output << send(helper, url, options) if respond_to?(helper)
     end
     "<li>#{output.join('</li><li>')}</li>"
   end
@@ -54,14 +56,14 @@ module ApplicationHelper
 
   def facebook_share_link(url, options = {})
     link_to "https://www.facebook.com/sharer.php?u=#{CGI.escape(url)}", options do
-      fa_icon 'facebook-square', text: 'Share on Facebook'
+      fa_icon 'square-facebook', text: 'Share on Facebook'
     end
   end
 
-  def google_plus_share_link(url, options = {})
-    link_to "https://plus.google.com/share?url=#{CGI.escape(url)}", options do
-      fa_icon 'google-plus', text: 'Share on Google+'
-    end
+  # A link of the main navigation, marked as active on the page it leads to.
+  def nav_link_to(name, path)
+    current = current_page?(path)
+    link_to name, path, class: ['nav-link', ('active' if current)], aria: { current: ('page' if current) }
   end
 
   def use_breadcrumbs?

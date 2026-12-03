@@ -1,7 +1,5 @@
-= semantic_form_for(@feed) do |f|
-  = f.inputs do
-    = f.input :feed_url, :hint => 'test feed'
-    = f.input :title , :hint => 'automatically grabbed from a valid feed'
-    = f.input :description ,:hint => 'like title, automatically grabbed from a valid feed'
-  = f.actions do
-    = f.action :submit, as: :button, button_html: { class: 'btn btn-primary' }
+= bootstrap_form_for(@feed, html: { novalidate: true }) do |f|
+  = f.text_field :feed_url, help: 'test feed'
+  = f.text_field :title, help: 'automatically grabbed from a valid feed'
+  = f.text_field :description, help: 'like title, automatically grabbed from a valid feed'
+  = f.button (f.object.new_record? ? 'Create Feed' : 'Update Feed'), class: 'btn btn-primary'

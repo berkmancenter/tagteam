@@ -7,10 +7,10 @@
     %h2 Import items from a file
     = form_tag(import_hub_feed_path(@hub_feed), :multipart => true, :method => :post) do
       .row
-        .form-group.col-sm-6
+        .mb-3.col-md-6
           = label_tag :type, 'Type'
-          = select_tag(:type, options_for_select([['Connotea RDF export',:connotea_rdf], ['Delicious','delicious']]), class: 'form-control')
-        .form-group.col-sm-6
+          = select_tag(:type, options_for_select([['Connotea RDF export',:connotea_rdf], ['Delicious','delicious']]), class: 'form-select')
+        .mb-3.col-md-6
           = label_tag :import_file, 'File'
           = file_field_tag(:import_file, class: 'form-control')
       = submit_tag('Import items', :class => 'btn btn-primary')

@@ -1,3 +1,8 @@
 div.domains.disabled {
   opacity: 0.5;
+
+  // The fields are read-only while every account needs approval.
+  .form-control {
+    background-color: $gray-lighter;
+  }
 }

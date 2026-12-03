@@ -1,19 +1,19 @@
 - hub = @hub.blank? ? republished_feed.hub : @hub
 %li.republished_feed.hover_row{ id: "republished_feed_#{republished_feed.id}" }
-  .media
-    - if current_user && (current_user.is?(:owner, hub) || current_user.is?(:owner, republished_feed) || current_user.superadmin?)
-      .pull-right
-        = link_to edit_hub_republished_feed_path(hub, republished_feed), title: 'Edit this item' do
-          = fa_icon 'pencil'
-        = link_to hub_republished_feed_path(hub, republished_feed),
-          method: :delete, confirm: 'Are you sure?', title: 'Delete this item' do
-          = fa_icon 'times'
-    .media-left
+  .d-flex
+    .flex-shrink-0.me-2
       = link_to '#',
         class: 'republished_feed_more_control',
         data_republished_feed_id: republished_feed.id do
         = fa_icon 'caret-right'
-    .media-body
+    .flex-grow-1
+      - if current_user && (current_user.is?(:owner, hub) || current_user.is?(:owner, republished_feed) || current_user.superadmin?)
+        .float-end
+          = link_to edit_hub_republished_feed_path(hub, republished_feed), title: 'Edit this item' do
+            = fa_icon 'pencil'
+          = link_to hub_republished_feed_path(hub, republished_feed),
+            method: :delete, data: { confirm: 'Are you sure?' }, title: 'Delete this item' do
+            = fa_icon 'xmark'
       %h2= hub.title
       = link_to(republished_feed.title, remix_path(republished_feed.url_key))
       |

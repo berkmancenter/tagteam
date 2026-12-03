@@ -1,41 +1,34 @@
-= semantic_form_for(@feed_item, url: bookmarklets_add_item_url, method: :post) do |f|
+= bootstrap_form_for(@feed_item, url: bookmarklets_add_item_url, method: :post, html: { class: 'feed-item-form', novalidate: true }) do |f|
   - submit_label = @feed_item.new_record? ? 'Add to TagTeam' : 'Update TagTeam'
   .tab-content
     .tab-pane.active#basics
-      = f.actions do
-        .text-center.add-item-submit.pull-right
-          = f.action :submit, label: submit_label, as: :button, button_html: { class: 'btn btn-primary' }
-      = f.inputs do
-        .row
-          .col-xs-6
-            = f.input :hub_id, collection: current_user.my_bookmarkable_hubs,
-              label: 'Add to hub', required: true, include_blank: false,
-              class: 'form-control'
-          .col-xs-6
-            = f.input :bookmark_collection_id, as: :select, required: true, label: 'To collection', class: 'form-control'
-        = f.input :tag_list, label: 'Tags', hint: 'A comma separated list of tags. Type at least 3 characters to load tag suggestions.'
-        .feed-item-existing-tags
-        .feed-item-tags-actions.form-group
-        = f.input :title, required: true
-        = f.input :url, label: 'URL', required: true
-        = f.input :description, as: :text, hint: "Select text on the page you're bookmarking to auto-populate the description field"
-        .row
-          .col-xs-3
-            = f.input :last_updated, as: :string, label: 'Date tagged', hint: 'yyyy-mm-dd format', input_html: { class: :datepicker }
-        .row
-          .col-xs-3
-            = f.input :date_published, as: :string, label: 'Date published', hint: 'yyyy-mm-dd format', input_html: { class: :datepicker }
+      .add-item-submit
+        = f.button submit_label, class: 'btn btn-primary'
+      .row
+        .col-6
+          = f.collection_select :hub_id, current_user.my_bookmarkable_hubs, :id, :title,
+            { label: { text: 'Add to hub', class: 'required' }, include_blank: false }
+        .col-6
+          = f.select :bookmark_collection_id, [],
+            { label: { text: 'To collection', class: 'required' }, wrapper: { class: 'mb-3 bookmark-collection-field' } }
+      = f.text_field :tag_list, label: 'Tags', help: 'A comma separated list of tags. Type at least 3 characters to load tag suggestions.'
+      .feed-item-existing-tags
+      .feed-item-tags-actions.mb-3
+      = f.text_field :title, required: true
+      = f.text_field :url, label: 'URL', required: true
+      = f.text_area :description, help: "Select text on the page you're bookmarking to auto-populate the description field"
+      .row
+        .col-3
+          = f.text_field :last_updated, label: 'Date tagged', help: 'yyyy-mm-dd format', class: 'datepicker'
+      .row
+        .col-3
+          = f.text_field :date_published, label: 'Date published', help: 'yyyy-mm-dd format', class: 'datepicker'
     .tab-pane#advanced
-      = f.actions do
-        .text-center.add-item-submit.pull-right
-          = f.action :submit, label: submit_label, as: :button, button_html: { class: 'btn btn-primary' }
-      = f.inputs do
-        = f.input :authors
-        = f.input :contributors
-        = f.input :rights
-        .row
-          .col-xs-3
-            = f.input :last_updated, as: :string, hint: 'yyyy-mm-dd format', input_html: { class: :datepicker }
+      .add-item-submit
+        = f.button submit_label, class: 'btn btn-primary'
+      = f.text_field :authors
+      = f.text_field :contributors
+      = f.text_field :rights
 
 :javascript
   $(document).ready(function() {

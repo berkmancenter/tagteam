@@ -1,11 +1,11 @@
 .row
-  .col-md-6
+  .col-lg-6
     = form_tag(set_settings_hub_path(hub)) do
       %h2
         %strong Tagging
 
-      .form-group
-        = label_tag 'tags_delimiter', 'Tag delimiters'
+      .mb-3
+        = label_tag 'tags_delimiter', 'Tag delimiters', class: 'form-label'
         %p
           TagTeam will split tags based on the delimiters listed below. The delimiter
           %span.badge ,
@@ -20,9 +20,9 @@
                 = link_to remove_delimiter_hub_path(delimiter: delimiter),
                   method: :delete,
                   title: 'Remove this delimiter',
-                  class: 'pull-right',
-                  confirm: 'Are you sure you want to remove this delimiter?' do
-                  = fa_icon 'times'
+                  class: 'float-end',
+                  data: { confirm: 'Are you sure you want to remove this delimiter?' } do
+                  = fa_icon 'xmark'
         = text_field_tag('tags_delimiter',
           nil,
           id: 'tags_delimiter',
@@ -30,33 +30,26 @@
           maxlength: '1',
           placeholder: 'Add another delimiter')
       %br
-      .form-group
-        = label_tag 'official_tag_prefix', 'Optional tag prefix'
+      .mb-3
+        = label_tag 'official_tag_prefix', 'Optional tag prefix', class: 'form-label'
         = text_field_tag('official_tag_prefix', settings[:official_tag_prefix], id: 'official_tag_prefix', class: 'form-control')
         - if settings[:official_tag_prefix].present?
           Current value
           %span.badge= settings[:official_tag_prefix].gsub(' ', '&nbsp;').html_safe
 
-      .form-group
-        = label_tag 'hub_approved_tags', 'Approved tags (one per line)'
-        = text_area_tag('hub_approved_tags', settings[:hub_approved_tags].map(&:tag).join("\n"), id: 'hub_approved_tags', class: 'noEditor', cols: 32, rows: 12)
+      .mb-3
+        = label_tag 'hub_approved_tags', 'Approved tags (one per line)', class: 'form-label'
+        = text_area_tag('hub_approved_tags', settings[:hub_approved_tags].map(&:tag).join("\n"), id: 'hub_approved_tags', class: 'noEditor form-control', rows: 12)
 
-      .form-group.checkbox
-        = label_tag 'suggest_only_approved_tags' do
-          = check_box_tag('suggest_only_approved_tags', settings[:suggest_only_approved_tags], settings[:suggest_only_approved_tags], id: 'suggest_only_approved_tags')
-          Suggest only approved tags in the bookmarklet form
+      .form-check.mb-3
+        = check_box_tag('suggest_only_approved_tags', settings[:suggest_only_approved_tags], settings[:suggest_only_approved_tags], id: 'suggest_only_approved_tags', class: 'form-check-input')
+        = label_tag 'suggest_only_approved_tags', 'Suggest only approved tags in the bookmarklet form', class: 'form-check-label'
 
-      .form-group.checkbox
-        = label_tag 'bookmarklet_empty_description_reminder' do
-          = check_box_tag('bookmarklet_empty_description_reminder',
-            true,
-            settings[:bookmarklet_empty_description_reminder],
-            id: 'bookmarklet_empty_description_reminder')
-          Warn users about submitting an empty description field in the bookmarklet form
-        = label_tag 'enable_tag_scoreboard' do
-          = check_box_tag('enable_tag_scoreboard',
-            true,
-            hub.enable_tag_scoreboard)
-          Enable tag scoreboard
-      .form-group
+      .form-check
+        = check_box_tag('bookmarklet_empty_description_reminder', true, settings[:bookmarklet_empty_description_reminder], id: 'bookmarklet_empty_description_reminder', class: 'form-check-input')
+        = label_tag 'bookmarklet_empty_description_reminder', 'Warn users about submitting an empty description field in the bookmarklet form', class: 'form-check-label'
+      .form-check.mb-3
+        = check_box_tag('enable_tag_scoreboard', true, hub.enable_tag_scoreboard, class: 'form-check-input')
+        = label_tag 'enable_tag_scoreboard', 'Enable tag scoreboard', class: 'form-check-label'
+      .mb-3
         = submit_tag 'Save', class: 'btn btn-primary', id: 'save_settings'

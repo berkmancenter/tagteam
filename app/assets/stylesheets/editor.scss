@@ -1,0 +1,21 @@
+// The rich text editor (Trix).
+
+trix-toolbar {
+  // TagTeam does not store files.
+  .trix-button-group--file-tools {
+    display: none;
+  }
+
+  .trix-button-group {
+    margin-bottom: 6px;
+  }
+}
+
+trix-editor.form-control {
+  height: auto;
+  min-height: 10em;
+
+  ol, ul {
+    padding-left: 1.5em;
+  }
+}

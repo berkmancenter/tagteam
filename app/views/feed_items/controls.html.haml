@@ -7,14 +7,14 @@
           class: 'dialog-show add_item_source_to_custom_republished_feed',
           data_item_type: 'FeedItem',
           data_item_id: @feed_item.id do
-          = fa_icon 'plus-square', text: 'Add to a remix feed', class: 'text-warning'
+          = fa_icon 'square-plus', text: 'Add to a remix feed', class: 'text-warning'
       %li
         = link_to custom_republished_feeds_hub_path(@hub),
           title: "Remove #{@feed_item} from a remix feed",
           class: 'dialog-show remove_item_source_from_custom_republished_feed',
           data_item_type: 'FeedItem',
           data_item_id: @feed_item.id do
-          = fa_icon 'minus-square', text: 'Remove from a remix feed', class: 'text-warning'
+          = fa_icon 'square-minus', text: 'Remove from a remix feed', class: 'text-warning'
 
     - if @hub_feed&.feed&.is_bookmarking_feed? && (current_user.is?(:owner, @hub) || current_user.is?(:owner, @hub_feed.feed))
       %li
@@ -23,8 +23,8 @@
           feed_item_id: @feed_item),
           title: "Remove #{@feed_item} from this bookmarking collection",
           method: :post,
-          confirm: 'Are you sure?' do
-          = fa_icon 'minus-circle', text: 'Remove from this bookmarking collection', class: 'text-danger'
+          data: { confirm: 'Are you sure?' } do
+          = fa_icon 'circle-minus', text: 'Remove from this bookmarking collection', class: 'text-danger'
     %li
       = link_to copy_move_to_hub_hub_feed_feed_item_path(@hub_feed, @feed_item, type: 'copy'),
         title: "Copy the item #{@feed_item} to a hub",
@@ -39,7 +39,7 @@
           class: 'dialog-show',
           data_item_type: 'FeedItem',
           data_item_id: @feed_item.id do
-          = fa_icon 'angle-double-right', text: 'Move the item to a hub', class: 'text-warning'
+          = fa_icon 'angles-right', text: 'Move the item to a hub', class: 'text-warning'
     - if policy(@hub).remove_item?
       %li
         = link_to remove_item_hub_feed_feed_item_path(@hub_feed, @feed_item),
@@ -55,7 +55,7 @@
           data_type: 'DeleteTagFilter',
           tag_list: tag_list,
           class: 'add_filter_control hub_feed_item_tag_filter' do
-          = fa_icon 'minus-circle', text: 'Remove a tag from this item', class: 'text-danger'
+          = fa_icon 'circle-minus', text: 'Remove a tag from this item', class: 'text-danger'
       %li.bottom-spacer
         = link_to hub_feed_item_tag_filters_path(@hub, @feed_item),
           data_hub_id: @hub.id,

@@ -1,8 +1,6 @@
-= semantic_form_for(@documentation) do |f|
-  = f.inputs do
-    = f.input :match_key, :hint => "This links this bit of documentation to a place in the TagTeam application. You probably shouldn't change it."
-    = f.input :title, :hint => "The descriptive title."
-    = f.input :description, :as => :text
-    = f.input :lang
-  = f.actions do
-    = f.action :submit, as: :button, button_html: { class: 'btn btn-primary' }
+= bootstrap_form_for(@documentation, html: { novalidate: true }) do |f|
+  = f.text_field :match_key, help: "This links this bit of documentation to a place in the TagTeam application. You probably shouldn't change it."
+  = f.text_field :title, help: 'The descriptive title.'
+  = f.text_area :description
+  = f.text_field :lang
+  = f.button (f.object.new_record? ? 'Create Documentation' : 'Update Documentation'), class: 'btn btn-primary'
