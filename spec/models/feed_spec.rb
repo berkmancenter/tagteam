@@ -1,84 +1,101 @@
 # frozen_string_literal: true
 require 'rails_helper'
 
-RSpec.describe Feed, needs_review: true, type: :model do
+RSpec.describe Feed, type: :model do
   it 'owns all taggings that come in from its URL'
 
-  context 'a feed exists' do
-    before do
-      @feed = create(:feed)
-      subject { @feed }
+  describe '#valid?' do
+    # A new feed is downloaded and parsed when it is validated: these examples
+    # answer for the servers.
+    def feed_body(name)
+      Rails.root.join('public/_tests', name).binread
     end
 
-    describe '#valid?' do
-      it 'is given invalid feed_urls' do
-        pending('Needs to be fixed')
-        # need to create a new feed not change the existing feed_url
-        @feed.feed_url = 'http://blogs.law.harvard.edu/asdf'
-        expect(@feed).not_to be_valid
-
-        @feed.feed_url = 'http://blogs.law.harvard.edu/djcp/feasdf3ked'
-        expect(@feed).not_to be_valid
-
-        @feed.feed_url = 'htt'
-        expect(@feed).not_to be_valid
+    def new_feed(feed_url)
+      described_class.new(feed_url: feed_url).tap do |feed|
+        # It waits a second before it follows a redirect.
+        allow(feed).to receive(:sleep)
       end
+    end
 
-      it 'follows redirects' do
-        skip('Needs to be fixed')
-        @feed.feed_url = 'http://blogs.law.harvard.edu/doc/feed'
-        expect(@feed).to be_valid
+    it 'is given invalid feed_urls' do
+      ['', 'htt', 'ftp://example.org/feed'].each do |feed_url|
+        feed = new_feed(feed_url)
 
-        sleep 4
-
-        @feed.feed_url = 'http://blogs.law.harvard.edu/djcp/feed'
-        expect(@feed).to be_valid
+        expect(feed).not_to be_valid
+        expect(feed.errors[:feed_url]).to include("doesn't look like a url")
       end
+    end
 
-      it 'works with SSL feeds' do
-        skip('Needs to be fixed')
-        @feed.feed_url = 'https://blogs.law.harvard.edu/doc/feed/'
-        expect(@feed).to be_valid
+    it 'is given a feed_url that cannot be downloaded' do
+      stub_request(:get, 'http://example.org/asdf').to_return(status: 404)
+      feed = new_feed('http://example.org/asdf')
 
-        sleep 4
+      expect(feed).not_to be_valid
+      expect(feed.errors[:feed_url].join).to include("couldn't be downloaded")
+    end
 
-        @feed.feed_url = 'https://blogs.law.harvard.edu/djcp/feed/'
-        expect(@feed).to be_valid
-      end
+    it 'is given the feed_url of something that is not a feed' do
+      stub_request(:get, 'http://example.org/page').to_return(body: '<html><body><p>Hello</p></body></html>')
+      feed = new_feed('http://example.org/page')
 
-      it 'works with redirected SSL feeds' do
-        skip('Needs to be fixed')
-        @feed.feed_url = 'https://blogs.law.harvard.edu/doc/feed'
-        expect(@feed).to be_valid
+      expect(feed).not_to be_valid
+      expect(feed.errors[:feed_url].join).to include("didn't look like a syndication feed")
+    end
 
-        sleep 4
+    it 'is given valid feed_urls' do
+      stub_request(:get, 'http://example.org/djcp/feed/').to_return(body: feed_body('djcp.rss'))
+      stub_request(:get, 'http://example.org/doc/feed/atom/').to_return(body: feed_body('doc.atom'))
 
-        @feed.feed_url = 'https://blogs.law.harvard.edu/djcp/feed'
-        expect(@feed).to be_valid
-      end
+      rss = new_feed('http://example.org/djcp/feed/')
+      atom = new_feed('http://example.org/doc/feed/atom/')
 
-      it 'is given valid feed_urls' do
-        skip('Needs to be fixed')
+      expect(rss).to be_valid
+      expect(rss.title).to eq('Dan Collis-Puro')
+      expect(rss.link).to eq('http://blogs.law.harvard.edu/djcp')
+      expect(atom).to be_valid
+      expect(atom.title).to be_present
+    end
 
-        @feed.feed_url = 'http://rss.slashdot.org/Slashdot/slashdot'
-        expect(@feed).to be_valid
+    it 'follows redirects' do
+      stub_request(:get, 'http://example.org/djcp/feed')
+        .to_return(status: 301, headers: { 'Location' => 'http://example.org/djcp/feed/' })
+      stub_request(:get, 'http://example.org/djcp/feed/').to_return(body: feed_body('djcp.rss'))
+      feed = new_feed('http://example.org/djcp/feed')
 
-        @feed.feed_url = 'http://feeds.delicious.com/v2/rss/djcp?count=15'
-        expect(@feed).to be_valid
+      expect(feed).to be_valid
+      expect(feed).to have_received(:sleep).once
+    end
 
-        @feed.feed_url = 'http://blogs.law.harvard.edu/doc/feed/'
-        expect(@feed).to be_valid
+    it 'gives up when the redirects do not end' do
+      stub_request(:get, 'http://example.org/loop')
+        .to_return(status: 302, headers: { 'Location' => 'http://example.org/loop' })
+      feed = new_feed('http://example.org/loop')
 
-        sleep 4
+      expect(feed).not_to be_valid
+      expect(feed.errors[:feed_url].join).to include("couldn't be downloaded")
+    end
 
-        @feed.feed_url = 'http://blogs.law.harvard.edu/djcp/feed/'
-        expect(@feed).to be_valid
+    it 'works with SSL feeds' do
+      stub_request(:get, 'https://example.org/djcp/feed/').to_return(body: feed_body('djcp.rss'))
 
-        sleep 4
+      expect(new_feed('https://example.org/djcp/feed/')).to be_valid
+    end
 
-        @feed.feed_url = 'http://blogs.law.harvard.edu/corpgov/feed/atom/'
-        expect(@feed).to be_valid
-      end
+    it 'works with redirected SSL feeds' do
+      stub_request(:get, 'http://example.org/djcp/feed/')
+        .to_return(status: 302, headers: { 'Location' => 'https://example.org/djcp/feed/' })
+      stub_request(:get, 'https://example.org/djcp/feed/').to_return(body: feed_body('djcp.rss'))
+
+      expect(new_feed('http://example.org/djcp/feed/')).to be_valid
+    end
+
+    it 'does not download the feed of a record that exists already' do
+      feed = create(:feed)
+      feed.feed_url = 'http://example.org/never-requested'
+
+      expect(feed).to be_valid
+      expect(a_request(:get, 'http://example.org/never-requested')).not_to have_been_made
     end
   end
 end

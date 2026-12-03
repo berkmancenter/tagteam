@@ -5,6 +5,9 @@ RSpec.feature 'Hub input feed management', type: :feature do
   context 'User owns a hub', vcr: { cassette_name: 'feed_factory_reagle_org' } do
     before do
       @user = create(:confirmed_user)
+      # Creating a user resets the approval the factory asks for, as it does
+      # for somebody who signs up: without it the user cannot log in.
+      @user.update!(approved: true)
       @hub = create(:hub, :owned, owner: @user)
 
       visit new_user_session_path
@@ -14,8 +17,6 @@ RSpec.feature 'Hub input feed management', type: :feature do
     end
 
     scenario 'User adds an input feed' do
-      pending('For unknown reasons there is a problem adding the feed')
-
       @feed = build(:feed)
       visit hub_hub_feeds_path @hub
       fill_in 'New input feed', with: @feed.feed_url
