@@ -33,9 +33,7 @@ class Hub < ApplicationRecord
   after_validation :move_friendly_id_error_to_nickname
   before_save :clean_slug
 
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   has_many :hub_feeds, dependent: :destroy
   has_many :feeds, through: :hub_feeds

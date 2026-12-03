@@ -1,13 +1,20 @@
 # frozen_string_literal: true
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
+  include ActionCaching
+  include ApiRendering
   protect_from_forgery with: :exception
   before_action :configure_devise_permitted_parameters, if: :devise_controller?
   before_action :init_breadcrumbs
 
   layout :layout_by_resource
 
-  helper_method :get_per_page
+  helper_method :get_per_page, :breadcrumbs
+
+  # The trail of links leading to the current page.
+  def breadcrumbs
+    @breadcrumbs ||= BreadcrumbTrail.new
+  end
 
   # The per_page setting for pagination can be overrided by cgi parameters but will fall back to the cookie "per_page" or ultimately the default_tagteam_per_page config entry defined in config/tagteam.yml
   def get_per_page

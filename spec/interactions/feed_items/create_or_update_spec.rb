@@ -14,7 +14,7 @@ module FeedItems
 
     let(:raw_item) do
       instance_double(
-        FeedAbstract::Item::Atom,
+        FeedParser::AtomItem,
         author: 'Example Author',
         categories: ['tag1', 'tag2', 'tag3,tag4', 'tag5 tag6'],
         content: 'Example Content',
@@ -64,7 +64,9 @@ module FeedItems
         let(:url) { 'https://www2.example.com' }
 
         it 'creates a new FeedItem record' do
-          expect(result.id).not_to eq(feed_item.id)
+          existing_ids = feed.feed_items.ids
+
+          expect(existing_ids).not_to include(result.id)
         end
 
         it 'sets the guid for the feed item' do

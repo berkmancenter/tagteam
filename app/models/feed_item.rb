@@ -23,9 +23,7 @@ class FeedItem < ApplicationRecord
 
   acts_as_taggable
   acts_as_authorization_object
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   before_create :set_image_url
 

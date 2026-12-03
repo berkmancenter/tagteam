@@ -7,17 +7,21 @@ RSpec.describe HubsController, type: :controller do
   let(:hub) { create(:hub, :owned) }
 
   context 'contact action' do
+    render_views
+
     it 'available to sign-in user' do
       stub_sign_in user
       get :contact, params: { id: hub.id }
 
-      expect(response).to render_template('contact')
+      expect(response).to be_successful
+      expect(response.body).to include("Contact this hub's owners")
     end
 
     it 'available to non sign-in user' do
       get :contact, params: { id: hub.id }
 
-      expect(response).to render_template('contact')
+      expect(response).to be_successful
+      expect(response.body).to include("Contact this hub's owners")
     end
   end
 
@@ -28,7 +32,7 @@ RSpec.describe HubsController, type: :controller do
       post :request_rights, params: { id: hub.id, contact: { email: 'tester@endpoint.com', message: 'this is a test message', rights: ['rights'] } }
 
       expect(response).to be_successful
-      expect(assigns(:errors)).to be_empty
+      expect(response.body).to be_empty
     end
 
     it 'contact to hub without filling captcha' do
@@ -37,7 +41,7 @@ RSpec.describe HubsController, type: :controller do
       post :request_rights, params: { id: hub.id, contact: { email: 'tester@endpoint.com', message: 'this is a test message', rights: ['rights'] } }
 
       expect(response.status).to be(406)
-      expect(assigns(:errors)).to include('reCAPTCHA verification failed')
+      expect(response.body).to include('reCAPTCHA verification failed')
     end
   end
 end

@@ -7,7 +7,7 @@
   .nicely-padded
     %h1
       Items From
-      \#{breadcrumbs.items.collect{|i| i[0]}.reject{|i| ! i.match(/^\d+$/)}.join('-')}
+      \#{breadcrumbs.items.map(&:text).grep(/^\d+$/).join('-')}
   %ul.list-unstyled.flush-top
     = render partial: 'feed_items/list_item', collection: @search.results, as: :feed_item
   .text-center

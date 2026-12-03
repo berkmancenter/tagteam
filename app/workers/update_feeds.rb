@@ -18,7 +18,6 @@ class UpdateFeeds
       rescue StandardError => e
         logger.error 'Can\'t update feed id ' + hf.feed.id.to_s
         logger.error e.inspect
-        puts "PROBE #{e.class}: #{e.message[0,300]}"; puts e.backtrace.reject { |l| l.include?('/gems/') }.first(8)
       end
     end
   end

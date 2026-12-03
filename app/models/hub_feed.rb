@@ -12,9 +12,7 @@ class HubFeed < ApplicationRecord
   include TagScopable
 
   acts_as_authorization_object
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   belongs_to :hub, optional: true
   belongs_to :feed, optional: true

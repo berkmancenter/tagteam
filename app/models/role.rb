@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 class Role < ApplicationRecord
   acts_as_authorization_role join_table_name: :roles_users
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   api_accessible :default do |t|
     t.add :id

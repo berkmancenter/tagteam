@@ -15,9 +15,7 @@ class RepublishedFeed < ApplicationRecord
   end
 
   acts_as_authorization_object
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   SORTS = %w(date_published title).freeze
   SORTS_FOR_SELECT = [['Date Published', 'date_published'], %w(Title title)].freeze

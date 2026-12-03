@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require 'pry'
 require 'simplecov'
 SimpleCov.start 'rails'
 
@@ -79,7 +78,7 @@ RSpec.configure do |config|
   # Many RSpec users commonly either run the entire suite or an individual
   # file, and it's useful to allow more verbose output when running an
   # individual spec file.
-  config.default_formatter = config.files_to_run.one? ? 'doc' : 'Fuubar'
+  config.default_formatter = config.files_to_run.one? ? 'doc' : 'progress'
 
   # Print the 10 slowest examples and example groups at the
   # end of the spec run, to help surface which specs are running

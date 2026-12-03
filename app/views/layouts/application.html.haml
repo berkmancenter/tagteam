@@ -42,7 +42,7 @@
       - if use_breadcrumbs?
         %section.row.breadcrumbs_holder
           .breadcrumbs.col-md-12
-            = breadcrumbs.render(format: :inline, separator: fa_icon('chevron-right'))
+            = render 'shared/breadcrumbs'
       %section#notices.row
         = render partial: 'shared/flashes'
       %section.row#content

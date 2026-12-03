@@ -1,6 +1,6 @@
 - show_per_page_select = true if local_assigns[:show_per_page_select].blank?
 = will_paginate results,
-  renderer: BootstrapPagination::Rails,
+  renderer: BootstrapPaginationRenderer,
   inner_window: 1,
   outer_window: 0,
   next_label: fa_icon('chevron-right'),

@@ -1,0 +1,5 @@
+- breadcrumbs.items.each_with_index do |item, index|
+  - unless index.zero?
+    %span.separator= fa_icon('chevron-right')
+  - css = [('first' if index.zero?), ('last' if index == breadcrumbs.items.size - 1), "item-#{index}"].compact
+  = item.url ? link_to(item.text, item.url, class: css) : content_tag(:span, item.text, class: css)

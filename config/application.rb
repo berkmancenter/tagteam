@@ -48,7 +48,7 @@ module Tagteam
     # rake tasks, monkey patches loaded explicitly from initializers, and a
     # standalone script.
     config.autoload_lib(
-      ignore: %w[tasks acts_as_taggable_on_extensions will_paginate parser_test.rb]
+      ignore: %w[tasks acts_as_taggable_on_extensions parser_test.rb]
     )
 
     # Leave url(...) references in plain CSS files alone, as Sprockets 3 did.

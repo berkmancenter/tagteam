@@ -64,13 +64,10 @@ ActsAsTaggableOn::Tag.instance_eval do
   has_many :delete_tag_filters
   has_many :input_sources, dependent: :destroy, as: :item_source
 
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
-
-  api_accessible :default do |t|
-    t.add :id
-    t.add :name
+  # The JSON / XML API representation (see ApiSerializable, which cannot be
+  # included here: this file is loaded before the application's own classes).
+  define_method(:as_api_response) do |_template = :default, _options = {}|
+    { id: id, name: name }
   end
 
   searchable do

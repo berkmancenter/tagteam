@@ -33,7 +33,7 @@ module ApplicationHelper
     elsif breadcrumbs.items.length == 1
       'TagTeam'
     else
-      "TagTeam :: #{breadcrumbs.items.collect { |i| i[0] }.reject { |i| i == 'Home' }.reverse.flatten.compact.join(' - ')}"
+      "TagTeam :: #{breadcrumbs.items.map(&:text).reject { |text| text == 'Home' }.reverse.join(' - ')}"
     end
   end
 

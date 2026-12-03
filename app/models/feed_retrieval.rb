@@ -18,9 +18,7 @@ class FeedRetrieval < ApplicationRecord
   after_save :update_feed_updated_at
   attr_accessor :changelog_summary_cache
 
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   api_accessible :default do |t|
     t.add :feed

@@ -19,24 +19,22 @@ module FeedUtilities
     end
     parsed_feed = ''
     begin
-      parsed_feed = FeedAbstract::Feed.new(response.body)
+      parsed_feed = FeedParser.parse(response.body)
     rescue Exception
       logger.warn "ERROR: test_single_feed failed to parse feed with url: #{feed.feed_url}"
       errors.add(:feed_url, "didn't look like a syndication feed in a supported format- RSS or Atom, for instance.")
       return false
     end
 
-    feed.title = parsed_feed.channel.title.blank? ? 'untitled' : parsed_feed.channel.title
-    feed.description = parsed_feed.channel.description
-    feed.guid = parsed_feed.channel.guid
-    if parsed_feed.channel.updated.respond_to?(:to_datetime)
-      feed.last_updated = parsed_feed.channel.updated.to_datetime
-    end
-    feed.rights = parsed_feed.channel.rights
-    feed.authors = parsed_feed.channel.author
-    feed.link = parsed_feed.channel.link
-    feed.generator = parsed_feed.channel.generator
-    feed.language = parsed_feed.channel.language
+    feed.title = parsed_feed.title.presence || 'untitled'
+    feed.description = parsed_feed.description
+    feed.guid = parsed_feed.guid
+    feed.last_updated = parsed_feed.updated.to_datetime if parsed_feed.updated
+    feed.rights = parsed_feed.rights
+    feed.authors = parsed_feed.author
+    feed.link = parsed_feed.link
+    feed.generator = parsed_feed.generator
+    feed.language = parsed_feed.language
     feed.raw_feed = parsed_feed
   end
 
@@ -50,7 +48,7 @@ module FeedUtilities
     end
     parsed_feed = ''
     begin
-      parsed_feed = FeedAbstract::Feed.new(response.body)
+      parsed_feed = FeedParser.parse(response.body)
     rescue Exception
       logger.warn "ERROR: test_single_feed failed to parse feed with url: #{feed.feed_url}"
       feed.status_code = "couldn't parse"

@@ -9,7 +9,7 @@ module FeedItems
   class CreateOrUpdate < ActiveInteraction::Base
     object :feed
     object :feed_retrieval
-    object :item, class: Object # one of the FeedAbstract::Item::XX classes
+    object :item, class: Object # a FeedParser::RssItem or FeedParser::AtomItem
 
     def execute
       fi = FeedItem.find_or_initialize_by(url: item.link)

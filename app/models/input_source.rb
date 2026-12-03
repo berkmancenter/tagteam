@@ -19,9 +19,7 @@ class InputSource < ApplicationRecord
   belongs_to :republished_feed, optional: true
   belongs_to :item_source, polymorphic: true, optional: true
 
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
   validates :effect, inclusion: { in: EFFECTS }
   accepts_nested_attributes_for :item_source
   attr_accessor :search_in

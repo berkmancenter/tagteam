@@ -20,9 +20,7 @@ class TagFilter < ApplicationRecord
     unless: Proc.new { |tag_filter| Rails.logger.warn "stephie here: #{tag_filter.inspect}"; tag_filter.type == 'SupplementTagFilter' }
 
   acts_as_authorization_object
-  acts_as_api do |c|
-    c.allow_jsonp_callback = true
-  end
+  include ApiSerializable
 
   api_accessible :default do |t|
     t.add :id
