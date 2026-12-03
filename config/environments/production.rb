@@ -90,7 +90,23 @@ Rails.application.configure do
   config.active_record.dump_schema_after_migration = false
 
   config.action_mailer.default_url_options = { host: config.hostname, protocol: 'https' }
-  config.action_mailer.delivery_method = :sendmail
+
+  # Mail goes through the sendmail of this machine, or through an SMTP server
+  # when SMTP_ADDRESS names one: a container has no sendmail.
+  if ENV['SMTP_ADDRESS'].present?
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = {
+      address: ENV['SMTP_ADDRESS'],
+      port: Integer(ENV.fetch('SMTP_PORT', 25)),
+      domain: config.hostname,
+      user_name: ENV['SMTP_USER_NAME'].presence,
+      password: ENV['SMTP_PASSWORD'].presence,
+      authentication: ENV['SMTP_AUTHENTICATION'].presence,
+      openssl_verify_mode: ENV['SMTP_OPENSSL_VERIFY_MODE'].presence
+    }.compact
+  else
+    config.action_mailer.delivery_method = :sendmail
+  end
 
 config.middleware.use ExceptionNotification::Rack,
   :ignore_exceptions => [Acl9::AccessDenied, ActionController::RoutingError, ActiveRecord::RecordNotFound],

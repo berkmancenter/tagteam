@@ -1,0 +1,104 @@
+# TagTeam in production: the application server, the job runner, a scheduler
+# in place of cron, and PostgreSQL, Redis and Solr.
+#
+#   cp .env.production.example .env.production      # and fill it in
+#   docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
+#
+# The application answers plain HTTP on port 8080 (PUBLISHED_PORT). Put a proxy
+# in front of it that speaks HTTPS and sends "X-Forwarded-Proto: https".
+
+x-app: &app
+  image: 'tagteam:production'
+  restart: 'unless-stopped'
+  env_file: '.env.production'
+  # The machine that Docker runs on, for a mail server there (SMTP_ADDRESS).
+  extra_hosts:
+    - 'host.docker.internal:host-gateway'
+  volumes:
+    # The cache of rendered pages, which the job runner expires.
+    - 'cache:/app/tmp/cache'
+
+x-app-environment: &app-environment
+  DATABASE_URL: 'postgres://tagteam:${POSTGRES_PASSWORD}@postgres/tagteam_production?pool=15'
+  SOLR_URL: 'http://solr:8983/solr/tagteam'
+
+services:
+  web:
+    <<: *app
+    build:
+      context: .
+      dockerfile: 'Dockerfile.production'
+    environment:
+      <<: *app-environment
+      PREPARE_DATABASE: '1'
+    ports:
+      - '${PUBLISHED_PORT:-8080}:3000'
+    depends_on:
+      postgres:
+        condition: 'service_healthy'
+      redis:
+        condition: 'service_started'
+      solr:
+        condition: 'service_started'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', '--output', '/dev/null', 'http://localhost:3000/']
+      interval: '30s'
+      timeout: '10s'
+      retries: 3
+      start_period: '90s'
+
+  sidekiq:
+    <<: *app
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+    environment: *app-environment
+    depends_on:
+      # Starts once the application server has prepared the database.
+      web:
+        condition: 'service_healthy'
+
+  scheduler:
+    <<: *app
+    command: ['docker/production/scheduler.sh']
+    environment: *app-environment
+    depends_on:
+      web:
+        condition: 'service_healthy'
+
+  postgres:
+    image: 'postgres:19'
+    restart: 'unless-stopped'
+    environment:
+      POSTGRES_USER: 'tagteam'
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD}'
+      POSTGRES_DB: 'tagteam_production'
+    volumes:
+      - 'postgres:/var/lib/postgresql'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '--username', 'tagteam', '--dbname', 'tagteam_production']
+      interval: '10s'
+      timeout: '5s'
+      retries: 12
+
+  redis:
+    image: 'redis:8.12'
+    restart: 'unless-stopped'
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - 'redis:/data'
+
+  # The search index, in a core named "tagteam" that is made from solr/conf
+  # the first time Solr starts. After changing that configuration, remove the
+  # solr volume and build the index again: rake sunspot:reindex.
+  solr:
+    image: 'solr:10.1'
+    restart: 'unless-stopped'
+    command: ['solr-precreate', 'tagteam', '/opt/tagteam-solr']
+    volumes:
+      - 'solr:/var/solr'
+      - './solr:/opt/tagteam-solr:ro'
+
+volumes:
+  cache:
+  postgres:
+  redis:
+  solr:

@@ -1,0 +1,16 @@
+# Files that do not belong in an image: local settings and secrets, and what
+# running the application leaves behind.
+.git
+.env
+.env.production
+config/database.yml
+config/sunspot.yml
+config/tagteam.yml
+config/initializers/tagteam_shared_key.rb
+coverage
+docker/postgres_data
+log/*
+node_modules
+public/assets
+spec/examples.txt
+tmp/*

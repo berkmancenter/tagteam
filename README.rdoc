@@ -66,6 +66,15 @@ TagTeam is a fairly traditional Rails 8.1 app that needs PostgreSQL, Solr for se
 * +bundle exec sidekiq -C config/sidekiq.yml+
 * +SECRET_KEY_BASE=$(rails secret) RAILS_ENV=production bundle exec puma -C config/puma.rb+
 
+=== Production with Docker
+
++docker-compose.production.yml+ runs everything on one machine: the application server, Sidekiq, a scheduler in place of cron, PostgreSQL, Redis and Solr.
+
+* <tt>cp .env.production.example .env.production</tt> and fill it in: the secrets, the host name and the mail server. Any setting of +config/tagteam.yml.example+ can be set there as +TAGTEAM_+ followed by its name in capitals.
+* <tt>docker compose --env-file .env.production -f docker-compose.production.yml up -d --build</tt>
+* The application answers plain HTTP on port 8080. Put a proxy in front of it that speaks HTTPS and sends <tt>X-Forwarded-Proto: https</tt>.
+* Sign up for an account. New accounts wait for an administrator to approve them, so approve the first one by hand and make it the administrator: <tt>docker compose --env-file .env.production -f docker-compose.production.yml exec web bundle exec rails runner 'user = User.find_by!(username: "you"); user.confirm; user.update!(approved: true); user.has_role!(:superadmin)'</tt>
+
 === Upgrading an existing installation to the Ruby 4 / Rails 8 release
 
 This release replaces most of what TagTeam is built on, and it is meant to be installed fresh: no path is provided for carrying the data of an older installation over. What changed for whoever runs it:
