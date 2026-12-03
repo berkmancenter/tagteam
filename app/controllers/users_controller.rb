@@ -20,7 +20,7 @@ class UsersController < ApplicationController
   }
 
   def hub_items
-    breadcrumbs.add @hub, hub_path(@hub)
+    breadcrumbs.add @hub.to_s, hub_path(@hub)
     @user = User.find_by(username: params[:username])
 
     @hub_feed = @hub.hub_feeds.detect { |hf| hf.owners.include?(@user) && hf.feed.is_bookmarking_feed? }
@@ -38,7 +38,7 @@ class UsersController < ApplicationController
   end
 
   def tags
-    breadcrumbs.add @hub, hub_path(@hub)
+    breadcrumbs.add @hub.to_s, hub_path(@hub)
     breadcrumbs.add @user.username, hub_user_hub_items_path(@hub, @user.username)
     if @tag
       breadcrumbs.add @tag.name, hub_user_tags_name_path(
@@ -61,7 +61,7 @@ class UsersController < ApplicationController
   def user_tags
     @hub = Hub.find(params[:hub_id])
 
-    breadcrumbs.add @hub, hub_path(@hub)
+    breadcrumbs.add @hub.to_s, hub_path(@hub)
     @user = User.find_by(username: params[:username])
     authorize @user
     @tag = ActsAsTaggableOn::Tag.find_by(name: params[:tagname])

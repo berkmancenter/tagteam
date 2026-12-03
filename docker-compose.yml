@@ -19,6 +19,7 @@ services:
       - '.env.development'
     volumes:
       - '.:/app'
+      - 'bundle:/usr/local/bundle'
 
   redis:
     image: redis
@@ -29,3 +30,4 @@ services:
 
 volumes:
   redis:
+  bundle:

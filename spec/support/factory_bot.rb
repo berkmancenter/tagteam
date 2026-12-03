@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# FactoryBot 5+ builds (rather than creates) the associations of a built
+# record by default. Keep the behaviour these specs were written against.
+FactoryBot.use_parent_strategy = false
+
 RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
 

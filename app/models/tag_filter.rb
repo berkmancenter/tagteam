@@ -19,9 +19,6 @@ class TagFilter < ApplicationRecord
                                    message: 'Filter conflicts with existing filter.' },
     unless: Proc.new { |tag_filter| Rails.logger.warn "stephie here: #{tag_filter.inspect}"; tag_filter.type == 'SupplementTagFilter' }
 
-  attr_accessible :tag_id, :hub_id, :new_tag_id, :type, :scope_type, :scope_id,
-                  :applied
-
   acts_as_authorization_object
   acts_as_api do |c|
     c.allow_jsonp_callback = true
@@ -33,6 +30,12 @@ class TagFilter < ApplicationRecord
   end
 
   scope :applied, -> { where(applied: true) }
+
+  # Later filters are re-applied both when a filter is rolled back via
+  # #rollback and when a database transaction involving a filter rolls back
+  # (this used to live in TagFilterObserver#after_rollback, which was
+  # triggered in both cases).
+  after_rollback :apply_later_tag_filters
 
   delegate :name, to: :tag, prefix: true
   delegate :name, to: :new_tag, prefix: true
@@ -60,7 +63,7 @@ class TagFilter < ApplicationRecord
       reactivate_taggings!
       update_column(:applied, false)
     end
-    self.class.base_class.notify_observers :after_rollback, self
+    apply_later_tag_filters
   end
 
   def rollback_and_destroy(current_user, async = true)
@@ -219,5 +222,11 @@ class TagFilter < ApplicationRecord
     return new_filter.first if new_filter.first.type == 'DeleteTagFilter'
 
     find_recursive(hub_id, new_filter.first.new_tag.name, new_filter.first)
+  end
+
+  private
+
+  def apply_later_tag_filters
+    hub.apply_tag_filters_after(self)
   end
 end

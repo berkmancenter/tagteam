@@ -6,7 +6,7 @@ module Users
 
     def execute
       if user.nil?
-        errors[:base] << 'No user found.'
+        errors.add(:base, 'No user found.')
 
         return
       end

@@ -19,8 +19,6 @@ class RepublishedFeed < ApplicationRecord
     c.allow_jsonp_callback = true
   end
 
-  attr_accessible :title, :hub_id, :description, :limit, :url_key
-
   SORTS = %w(date_published title).freeze
   SORTS_FOR_SELECT = [['Date Published', 'date_published'], %w(Title title)].freeze
 
@@ -40,9 +38,9 @@ class RepublishedFeed < ApplicationRecord
     t.add :input_sources
   end
 
-  def self.create_with_user(user, hub, params)
+  def self.create_with_user(user, hub, attributes)
     f = new(hub_id: hub.id)
-    f.attributes = params[:republished_feed]
+    f.attributes = attributes
     # BUG: By returning nil, this hides the error that prevented the instance from saving
     if f.save
       user.has_role!(:owner, f)

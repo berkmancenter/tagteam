@@ -79,7 +79,7 @@ class RepublishedFeedsController < ApplicationController
   end
 
   def create
-    @republished_feed = RepublishedFeed.create_with_user(current_user, @hub, params)
+    @republished_feed = RepublishedFeed.create_with_user(current_user, @hub, republished_feed_params)
 
     if @republished_feed.errors.present?
       skip_authorization
@@ -100,7 +100,7 @@ class RepublishedFeedsController < ApplicationController
   end
 
   def update
-    @republished_feed.attributes = params[:republished_feed]
+    @republished_feed.attributes = republished_feed_params
     respond_to do |format|
       if @republished_feed.save
         current_user.has_role!(:editor, @republished_feed)
@@ -125,6 +125,11 @@ class RepublishedFeedsController < ApplicationController
   end
 
   private
+
+  def republished_feed_params
+    params.require(:republished_feed)
+          .permit(:title, :hub_id, :description, :limit, :url_key)
+  end
 
   def load_hub
     hub_id = params[:republished_feed].blank? ? params[:hub_id] : params[:republished_feed][:hub_id]

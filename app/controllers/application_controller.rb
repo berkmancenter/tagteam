@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 class ApplicationController < ActionController::Base
-  include Pundit
+  include Pundit::Authorization
   protect_from_forgery with: :exception
   before_action :configure_devise_permitted_parameters, if: :devise_controller?
   before_action :init_breadcrumbs
@@ -49,7 +49,7 @@ class ApplicationController < ActionController::Base
 
     respond_to do |format|
       format.html { render template: 'errors/500', layout: 'layouts/application', status: 500 }
-      format.all { render nothing: true, status: 500 }
+      format.all { head :internal_server_error }
     end
   end
 
@@ -57,6 +57,16 @@ class ApplicationController < ActionController::Base
 
   def init_breadcrumbs
     breadcrumbs.add 'Home', root_path
+  end
+
+  # Replacement for the controller-level force_ssl that was removed in Rails
+  # 6.1. Used for the account pages in production (see
+  # config/environments/production.rb).
+  def redirect_to_https
+    return if request.ssl?
+
+    flash.keep
+    redirect_to "https://#{request.host}#{request.fullpath}", status: :moved_permanently
   end
 
   def user_not_authorized

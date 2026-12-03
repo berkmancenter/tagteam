@@ -1,3 +1,2 @@
 # frozen_string_literal: true
-require 'sidekiq/testing'
-Sidekiq::Testing.inline!
+Sidekiq.testing!(:inline)

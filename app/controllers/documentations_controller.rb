@@ -29,7 +29,7 @@ class DocumentationsController < ApplicationController
   def create
     @documentation = Documentation.new
     authorize @documentation
-    @documentation.attributes = params[:documentation]
+    @documentation.attributes = documentation_params
     respond_to do |format|
       if @documentation.save
         current_user.has_role!(:owner, @documentation)
@@ -48,7 +48,7 @@ class DocumentationsController < ApplicationController
   end
 
   def update
-    @documentation.attributes = params[:documentation]
+    @documentation.attributes = documentation_params
     respond_to do |format|
       if @documentation.save
         current_user.has_role!(:editor, @documentation)
@@ -72,6 +72,10 @@ class DocumentationsController < ApplicationController
   end
 
   private
+
+  def documentation_params
+    params.require(:documentation).permit(:match_key, :title, :description, :lang)
+  end
 
   def find_documentation
     @documentation = Documentation.find(params[:id])

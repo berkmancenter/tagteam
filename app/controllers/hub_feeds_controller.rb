@@ -106,7 +106,7 @@ class HubFeedsController < ApplicationController
     actual_feed.save
 
     @hub_feed.feed = actual_feed
-    @hub_feed.attributes = params[:hub_feed]
+    @hub_feed.attributes = hub_feed_params
     respond_to do |format|
       if @hub_feed.save
         current_user.has_role!(:editor, @hub_feed)
@@ -121,7 +121,7 @@ class HubFeedsController < ApplicationController
   end
 
   def update
-    @hub_feed.attributes = params[:hub_feed]
+    @hub_feed.attributes = hub_feed_params
     respond_to do |format|
       if @hub_feed.save
         current_user.has_role!(:editor, @hub_feed)
@@ -150,6 +150,10 @@ class HubFeedsController < ApplicationController
 
   private
 
+  def hub_feed_params
+    params.require(:hub_feed).permit(:title, :description)
+  end
+
   def find_hub_feed
     if params.has_key?(:username)
       @hub = Hub.find(params[:hub_id])
@@ -167,6 +171,6 @@ class HubFeedsController < ApplicationController
 
   def add_breadcrumbs
     breadcrumbs.add @hub.title, hub_path(@hub)
-    breadcrumbs.add @hub_feed, hub_hub_feed_path(@hub, @hub_feed) if @hub_feed
+    breadcrumbs.add @hub_feed.to_s, hub_hub_feed_path(@hub, @hub_feed) if @hub_feed
   end
 end

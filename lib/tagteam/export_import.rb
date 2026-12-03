@@ -3,6 +3,21 @@ require 'securerandom'
 
 module Tagteam
   class ExportImport
+    # Attributes copied from an export file onto new records. Anything else in
+    # the file (timestamps, counters, derived columns, ...) is ignored, as it
+    # was when the models whitelisted these with attr_accessible.
+    IMPORTABLE_ATTRIBUTES = {
+      hub: %i[title description tag_prefix nickname slug notify_taggers],
+      feed: %i[feed_url title description bookmarking_feed],
+      filter: %i[tag_id hub_id new_tag_id type scope_type scope_id applied],
+      feed_item: %i[title url guid authors contributors description content
+                    rights date_published last_updated],
+      remix: %i[title hub_id description limit url_key],
+      input_source: %i[republished_feed_id item_source_id item_source_type
+                       effect limit created_by_only_id],
+      role: %i[name]
+    }.freeze
+
     # get and structure user hubs data
     def self.get_all_user_data(current_user)
       data_structure = {
@@ -149,7 +164,7 @@ module Tagteam
 
     def self.import_hub(hub)
       new_hub = Hub.new
-      new_hub.attributes = hub.except(:id)
+      new_hub.attributes = hub.slice(*IMPORTABLE_ATTRIBUTES[:hub])
 
       new_hub.save!
 
@@ -168,7 +183,7 @@ module Tagteam
         if existing_feed.nil?
           new_feed = Feed.new
 
-          new_feed.attributes = feed.except(:id)
+          new_feed.attributes = feed.slice(*IMPORTABLE_ATTRIBUTES[:feed])
 
           new_feed.save!
 
@@ -226,7 +241,7 @@ module Tagteam
       filters.each do |filter|
         new_filter = TagFilter.new
 
-        new_filter.attributes = filter.except(:id)
+        new_filter.attributes = filter.slice(*IMPORTABLE_ATTRIBUTES[:filter])
 
         if filter[:scope_type] == 'Hub'
           new_filter.scope_id = hub_id
@@ -261,7 +276,7 @@ module Tagteam
         if existing_item.nil?
           new_item = FeedItem.new
 
-          new_item.attributes = item[:feed_item].except(:id)
+          new_item.attributes = item[:feed_item].slice(*IMPORTABLE_ATTRIBUTES[:feed_item])
 
           new_item.feeds = Feed.where(id: feeds_old_to_new(item[:feeds], feeds))
 
@@ -309,7 +324,7 @@ module Tagteam
 
         new_remix = RepublishedFeed.new
 
-        new_remix.attributes = remix_data[:remix].except(:id)
+        new_remix.attributes = remix_data[:remix].slice(*IMPORTABLE_ATTRIBUTES[:remix])
 
         unless existing_remix.nil?
           new_remix.url_key = remix_data[:remix][:url_key] + hub_id.to_s
@@ -356,7 +371,7 @@ module Tagteam
             next
           end
 
-          new_input_source.attributes = input_source.except(:id)
+          new_input_source.attributes = input_source.slice(*IMPORTABLE_ATTRIBUTES[:input_source])
 
           new_input_source.republished_feed_id = remix_id
 
@@ -399,7 +414,7 @@ module Tagteam
         user[:roles].each do |role|
           new_role = Role.new
 
-          new_role.attributes = role.except(:id)
+          new_role.attributes = role.slice(*IMPORTABLE_ATTRIBUTES[:role])
           new_role.authorizable_type = role[:authorizable_type]
 
           case role[:authorizable_type]

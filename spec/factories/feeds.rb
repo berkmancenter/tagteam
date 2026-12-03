@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :feed do
     before(:create) do |feed|
       uri = URI(feed.feed_url)
-      copy = CGI.parse(uri.query)['copy'].first
+      copy = URI.decode_www_form(uri.query).to_h['copy']
       cassette = "feed_factory-#{uri.host}-#{copy}"
       VCR.insert_cassette(cassette)
     end
@@ -12,8 +12,8 @@ FactoryBot.define do
     after(:create) { VCR.eject_cassette }
 
     transient do
-      with_url 0
-      copy 0
+      with_url { 0 }
+      copy { 0 }
     end
 
     feed_url do |feed|

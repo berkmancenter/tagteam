@@ -8,8 +8,12 @@ abort('The Rails environment is running in production mode!') if Rails.env.produ
 require 'spec_helper'
 require 'rspec/rails'
 
+# Rails 8 draws routes lazily in the test environment, but Devise only defines
+# its controller helpers (current_user etc.) once the routes have been drawn.
+Rails.application.reload_routes_unless_loaded
+
 # Add additional requires below this line. Rails is not loaded until this point!
-require 'capybara/poltergeist'
+require 'capybara/cuprite'
 require 'capybara/rspec'
 require 'pundit/matchers'
 require 'pundit/rspec'
@@ -32,24 +36,32 @@ Dir[Rails.root.join('spec/support/**/*.rb')].each { |f| require f }
 #
 # Dir[Rails.root.join('spec', 'support', '**', '*.rb')].each { |f| require f }
 
-# Checks for pending migration and applies them before tests are run.
-# If you are not using ActiveRecord, you can remove this line.
-ActiveRecord::Migration.maintain_test_schema!
+# Fail fast if the test database has pending migrations.
+#
+# The test database has to be built with `rake db:migrate RAILS_ENV=test`
+# (see docker/start_test.sh) rather than loaded from db/schema.rb: schema.rb
+# cannot represent the get_latest_feed_item database function. That is why
+# this does not use maintain_test_schema!, which would reload schema.rb.
+ActiveRecord::Migration.check_all_pending!
 
-Capybara.register_driver :poltergeist do |app|
-  Capybara::Poltergeist::Driver.new(
+Capybara.register_driver :cuprite do |app|
+  Capybara::Cuprite::Driver.new(
     app,
-    phantomjs_logger: File.open("#{Rails.root}/log/test_phantomjs.log", 'a'),
-    js_errors: false
+    window_size: [1024, 768],
+    js_errors: false,
+    process_timeout: 30,
+    timeout: 15,
+    # Chrome refuses to start as root (e.g. inside Docker) with its sandbox on.
+    browser_options: { 'no-sandbox' => nil }
   )
 end
 
-Capybara.javascript_driver = :poltergeist
-Capybara.server = :webrick
+Capybara.javascript_driver = :cuprite
+Capybara.server = :puma, { Silent: true }
 
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
-  config.fixture_path = "#{::Rails.root}/spec/fixtures"
+  config.fixture_paths = [Rails.root.join('spec/fixtures')]
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

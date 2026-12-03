@@ -2,7 +2,6 @@
 class SearchRemix < ApplicationRecord
   has_many :input_sources, dependent: :destroy, as: :item_source
   belongs_to :hub, optional: true
-  attr_accessible :search_string, :hub
   validates :search_string, presence: true
 
   def to_s
@@ -10,7 +9,7 @@ class SearchRemix < ApplicationRecord
   end
 
   def url_key
-    "search_for_#{search_string.parameterize('_')}"
+    "search_for_#{search_string.parameterize(separator: '_')}"
   end
 
   def default_remix_title

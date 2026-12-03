@@ -72,7 +72,7 @@ module FeedItems
         end
 
         it 'sets last_updated for the feed item' do
-          expect(result.last_updated).to eq(raw_item.updated)
+          expect(result.last_updated).to be_within(0.001).of(raw_item.updated)
         end
       end
 

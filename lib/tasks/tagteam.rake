@@ -56,9 +56,13 @@ namespace :tagteam do
 
   desc 'dump documentation'
   task dump_documentation: :environment do
-    f = File.open("#{Rails.root}/db/documentation.yml", 'w')
-    f.write(Documentation.all.to_yaml)
-    f.close
+    docs = Documentation.all.map do |doc|
+      attributes = doc.attributes.transform_values do |value|
+        value.respond_to?(:utc) ? value.utc.to_time : value
+      end
+      { 'attributes' => attributes }
+    end
+    File.write("#{Rails.root}/db/documentation.yml", docs.to_yaml)
   end
 
   desc 'expire file cache'

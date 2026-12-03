@@ -23,16 +23,16 @@ RSpec.describe HubsController, type: :controller do
 
   context 'request_rights action' do
     it 'contact to hub by filling captcha' do
-      allow_any_instance_of(Recaptcha::Verify).to receive(:verify_recaptcha).and_return(true)
+      allow_any_instance_of(Recaptcha::Adapters::ControllerMethods).to receive(:verify_recaptcha).and_return(true)
 
       post :request_rights, params: { id: hub.id, contact: { email: 'tester@endpoint.com', message: 'this is a test message', rights: ['rights'] } }
 
-      expect(response).to be_success
+      expect(response).to be_successful
       expect(assigns(:errors)).to be_empty
     end
 
     it 'contact to hub without filling captcha' do
-      allow_any_instance_of(Recaptcha::Verify).to receive(:verify_recaptcha).and_return(false)
+      allow_any_instance_of(Recaptcha::Adapters::ControllerMethods).to receive(:verify_recaptcha).and_return(false)
 
       post :request_rights, params: { id: hub.id, contact: { email: 'tester@endpoint.com', message: 'this is a test message', rights: ['rights'] } }
 

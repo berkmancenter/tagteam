@@ -25,8 +25,6 @@ class Hub < ApplicationRecord
   include TagScopable
   extend FriendlyId
 
-  attr_accessible :title, :description, :tag_prefix, :nickname, :slug,
-                  :notify_taggers
   acts_as_authorization_object
 
   friendly_id :nickname, use: %i[slugged history]

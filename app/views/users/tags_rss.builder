@@ -20,7 +20,7 @@ xml.rss(
           xml.tag!('content:encoded', item.content)
         end
         unless item.date_published.blank?
-          xml.pubDate item.date_published.to_s(:rfc822)
+          xml.pubDate item.date_published.to_fs(:rfc822)
         end
         xml.link item.url if valid_url?(item.url)
         xml.guid item.guid if valid_url?(item.guid)

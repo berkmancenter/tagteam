@@ -4,11 +4,11 @@ FactoryBot.define do
   factory :user do
     sequence(:username) { |n| "jdcc#{n}" }
     sequence(:email) { |n| "jclark+#{n}@cyber.law.harvard.edu" }
-    password 'password'
-    password_confirmation 'password'
-    approved true
-    signup_reason 'MyString'
-    confirmed_at Time.current
+    password { 'password' }
+    password_confirmation { 'password' }
+    approved { true }
+    signup_reason { 'MyString' }
+    confirmed_at { Time.current }
 
     factory :confirmed_user do
       after(:create, &:confirm)

@@ -13,8 +13,6 @@ class ModifyTagFilter < TagFilter
     end
   end
 
-  attr_accessible :new_tag_id
-
   api_accessible :default do |t|
     t.add :new_tag
   end

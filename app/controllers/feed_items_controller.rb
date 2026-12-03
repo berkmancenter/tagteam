@@ -81,8 +81,8 @@ class FeedItemsController < ApplicationController
       .paginate(page: params[:page], per_page: get_per_page)
     )
     @feed_items = @feed_items.reverse_order if order == 'desc'
-    breadcrumbs.add @hub_feed.hub, hub_path(@hub_feed.hub)
-    breadcrumbs.add @hub_feed.feed, hub_hub_feed_path(@hub_feed.hub, @hub_feed)
+    breadcrumbs.add @hub_feed.hub.to_s, hub_path(@hub_feed.hub)
+    breadcrumbs.add @hub_feed.feed.to_s, hub_hub_feed_path(@hub_feed.hub, @hub_feed)
     respond_to do |format|
       format.html do
         template = params[:view] == 'grid' ? 'feed_items/index_grid' : 'feed_items/index'

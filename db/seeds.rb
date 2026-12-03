@@ -11,15 +11,13 @@
 require 'yaml'
 require 'digest/md5'
 
-# get the Documentation class in here.
+# db/documentation.yml is written by `rake tagteam:dump_documentation`. Older
+# dumps tag every entry as a serialized Documentation object, which current
+# versions of Rails can no longer revive, so read the entries as plain hashes.
 Documentation.destroy_all
-docs = YAML.safe_load(
-  File.read("#{Rails.root}/db/documentation.yml"),
-  [Documentation, Time]
-)
-docs.each do |doc_attr|
-  d = Documentation.find_or_initialize_by(match_key: doc_attr.attributes[:match_key])
-  d.attributes = doc_attr.attributes
-  d.id = nil
-  d.save
+yaml = File.read(Rails.root.join('db/documentation.yml'))
+           .gsub('!ruby/object:Documentation', '')
+docs = YAML.safe_load(yaml, permitted_classes: [Time])
+docs.each do |doc|
+  Documentation.new(doc['attributes'].except('id')).save
 end

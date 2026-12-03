@@ -116,7 +116,7 @@ RSpec.describe Hub, type: :model do
         hub.tags_delimiter << valid_tag_delimiters[1]
         hub.save
 
-        expect(hub.errors.keys).to include(:tags_delimiter)
+        expect(hub.errors.attribute_names).to include(:tags_delimiter)
       end
     end
   end

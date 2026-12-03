@@ -2,13 +2,13 @@
 
 FactoryBot.define do
   factory :feed_item do
-    title 'Test Title'
+    title { 'Test Title' }
     date_published { Date.today }
     sequence(:url) { |n| "http://example.com/?tag=#{n}" }
 
     transient do
       tag { generate(:tag_name) }
-      tag_context 'tags'
+      tag_context { 'tags' }
     end
 
     trait :tagged do

@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :republished_feed do
-    title 'MyString'
+    title { 'MyString' }
     sequence(:url_key) { |n| "urlkey#{n}" }
   end
 end

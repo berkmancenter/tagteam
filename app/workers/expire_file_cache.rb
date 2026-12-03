@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 require 'find'
+require 'sidekiq/api'
+
 class ExpireFileCache
   include Sidekiq::Worker
   sidekiq_options queue: :file_cache
@@ -19,7 +21,7 @@ class ExpireFileCache
   def other_expirers_running?
     workers = Sidekiq::Workers.new
     workers.any? do |_process_id, _thread_id, work|
-      work['payload']['jid'] != jid && work['queue'] == 'file_cache'
+      work.job.jid != jid && work.queue == 'file_cache'
     end
   end
 end

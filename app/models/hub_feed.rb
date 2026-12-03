@@ -33,8 +33,6 @@ class HubFeed < ApplicationRecord
   scope :need_updating, -> { joins(:feed).where(['feeds.next_scheduled_retrieval <= ? AND bookmarking_feed IS false', Time.current]) }
   scope :by_hub, ->(hub_id) { where(hub_id: hub_id) }
 
-  attr_accessible :title, :description
-
   api_accessible :default do |t|
     t.add :id
     t.add :display_title, as: :title
@@ -52,6 +50,8 @@ class HubFeed < ApplicationRecord
     feed.solr_index
     # Sidekiq::Client.enqueue(HubFeedFeedItemTagRenderer, self.id)
   end
+
+  after_create :copy_global_tags_and_index_items
 
   after_destroy do
     # Clean up any input_sources that might've been using the feed
@@ -198,9 +198,18 @@ class HubFeed < ApplicationRecord
 
   def fetch_latest_feed_item
     result = ActiveRecord::Base.connection.exec_query(
-      "SELECT * FROM get_latest_feed_item($1)", "SQL", [[nil, self.id]]
+      "SELECT * FROM get_latest_feed_item($1)", "SQL", [id]
     )
 
     result.first
+  end
+
+  private
+
+  def copy_global_tags_and_index_items
+    return if skip_global_tag_copy
+
+    copy_global_tags_to_hubs
+    Sunspot.index feed_items
   end
 end

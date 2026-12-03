@@ -20,7 +20,7 @@ class InputSourcesController < ApplicationController
 
   def create
     @input_source = InputSource.new
-    @input_source.attributes = params[:input_source]
+    @input_source.attributes = input_source_params
     if @input_source.item_source_type == 'Tag'
       @input_source.item_source_type = 'ActsAsTaggableOn::Tag'
     elsif @input_source.item_source_type == 'SearchRemix'
@@ -28,14 +28,11 @@ class InputSourcesController < ApplicationController
       @input_source.item_source = s
       unless @republished_feed
         attrs = {
-          republished_feed: {
-            title: s.default_remix_title,
-            hub_id: @hub.id,
-            description: s.to_s,
-            limit: 50,
-            url_key: s.url_key
-          }
-
+          title: s.default_remix_title,
+          hub_id: @hub.id,
+          description: s.to_s,
+          limit: 50,
+          url_key: s.url_key
         }
 
         @republished_feed = RepublishedFeed.create_with_user(current_user, @hub, attrs)
@@ -82,7 +79,7 @@ class InputSourcesController < ApplicationController
   end
 
   def update
-    @input_source.attributes = params[:input_source]
+    @input_source.attributes = input_source_params
     if @input_source.item_source_type == 'Tag'
       @input_source.item_source_type = 'ActsAsTaggableOn::Tag'
     end
@@ -173,6 +170,14 @@ class InputSourcesController < ApplicationController
   def show; end
 
   private
+
+  def input_source_params
+    params.require(:input_source).permit(
+      :republished_feed_id, :item_source_id, :item_source_type, :effect,
+      :limit, :search_in, :created_by_only_id,
+      item_source_attributes: %i[type name]
+    )
+  end
 
   def load_republished_feed
     republished_feed_id = params[:input_source].blank? ? params[:republished_feed_id] : params[:input_source][:republished_feed_id]

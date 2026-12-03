@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # A Hub is the base unit of organization for TagTeam. Please see README_FOR_APP for more details on how everything fits together.
 class HubsController < ApplicationController
-  include Recaptcha::Verify
+  include Recaptcha::Adapters::ControllerMethods
 
   caches_action :index, :items, :show, :search, :by_date, :retrievals, :taggers, :meta, unless: proc { |_c| current_user || params[:no_cache] == 'true' }, expires_in: Tagteam::Application.config.default_action_cache_time, cache_path: proc {
     Digest::MD5.hexdigest(request.fullpath + '&per_page=' + get_per_page)
@@ -136,7 +136,7 @@ class HubsController < ApplicationController
   end
 
   def request_rights
-    breadcrumbs.add @hub, hub_path(@hub)
+    breadcrumbs.add @hub.to_s, hub_path(@hub)
     @errors = ''
 
     @errors += 'reCAPTCHA verification failed <br/>' unless verify_recaptcha
@@ -323,7 +323,7 @@ class HubsController < ApplicationController
     if outcome.valid?
       flash[:notice] = 'Saved successfully.'
     else
-      if outcome.errors.keys.include?(:tags_delimiter)
+      if outcome.errors.attribute_names.include?(:tags_delimiter)
         flash[:error] = outcome.errors.messages[:tags_delimiter].join('<br>')
       else
         flash[:error] = 'Something went wrong, try again.'
@@ -355,16 +355,17 @@ class HubsController < ApplicationController
     require 'sidekiq/api'
     @output = { running: [] }
     workers = Sidekiq::Workers.new
-    workers.collect.each do |_process_id, _thread_id, work|
-      started_at = Time.at(work['run_at'])
+    workers.each do |_process_id, _thread_id, work|
+      started_at = work.run_at
       running_seconds = Time.now - started_at
       running_for = if running_seconds > 60
                       "#{(running_seconds.round / 60)} minute(s), #{(running_seconds.round % 60)} seconds"
                     else
                       "#{running_seconds.round} seconds"
                     end
+      job_class = work.job.display_class.safe_constantize
       job = {
-        description: work['payload']['class'].constantize.display_name,
+        description: job_class.respond_to?(:display_name) ? job_class.display_name : work.job.display_class,
         since: started_at,
         running_for: running_for
       }
@@ -401,22 +402,22 @@ class HubsController < ApplicationController
       date = DateTime.parse("#{params[:year]}-01-01")
       start_day = date - 1.second
       end_day = date + 1.year
-      breadcrumbs.add date.year, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
+      breadcrumbs.add date.year.to_s, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
     elsif params[:day] == '00'
       # Month search
       date = DateTime.parse("#{params[:year]}-#{params[:month]}-01")
       start_day = date - 1.second
       end_day = date + 1.month
-      breadcrumbs.add date.year, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
-      breadcrumbs.add date.month, by_date_hub_path(@hub, year: date.year, month: date.month, day: '00')
+      breadcrumbs.add date.year.to_s, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
+      breadcrumbs.add date.month.to_s, by_date_hub_path(@hub, year: date.year, month: date.month, day: '00')
     else
       # Day search
       date = DateTime.parse("#{params[:year]}-#{params[:month]}-#{params[:day]}")
       start_day = date - 1.second
       end_day = date + 1.day
-      breadcrumbs.add date.year, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
-      breadcrumbs.add date.month, by_date_hub_path(@hub, year: date.year, month: date.month, day: '00')
-      breadcrumbs.add date.day, by_date_hub_path(@hub, year: date.year, month: date.month, day: date.day)
+      breadcrumbs.add date.year.to_s, by_date_hub_path(@hub, year: date.year, month: '00', day: '00')
+      breadcrumbs.add date.month.to_s, by_date_hub_path(@hub, year: date.year, month: date.month, day: '00')
+      breadcrumbs.add date.day.to_s, by_date_hub_path(@hub, year: date.year, month: date.month, day: date.day)
     end
     start_day -= DateTime.now.offset
     end_day -= DateTime.now.offset
@@ -469,8 +470,8 @@ class HubsController < ApplicationController
         render template, layout: request.xhr? ? false : 'tabs'
       end
 
-      format.rss { render template: 'hubs/items.rss' }
-      format.atom { render template: 'hubs/items.atom' }
+      format.rss { render template: 'hubs/items' }
+      format.atom { render template: 'hubs/items' }
       format.json { render_for_api :default, json: @feed_items.presence || [] }
       format.xml { render_for_api :default, xml: @feed_items.presence || [] }
     end
@@ -672,7 +673,7 @@ class HubsController < ApplicationController
   def create
     @hub = Hub.new
     authorize @hub
-    @hub.attributes = params[:hub]
+    @hub.attributes = hub_params
     respond_to do |format|
       if @hub.save
         current_user.has_role!(:owner, @hub)
@@ -697,7 +698,7 @@ class HubsController < ApplicationController
   def edit; end
 
   def update
-    @hub.attributes = params[:hub]
+    @hub.attributes = hub_params
     respond_to do |format|
       if @hub.save
         current_user.has_role!(:editor, @hub)
@@ -946,12 +947,18 @@ class HubsController < ApplicationController
 
   private
 
+  def hub_params
+    params.require(:hub).permit(
+      :title, :description, :tag_prefix, :nickname, :slug, :notify_taggers
+    )
+  end
+
   def sanitize_params
     params[:page] = params[:page] =~ /^\d*$/ ? params[:page] : 1
   end
 
   def add_breadcrumbs
-    breadcrumbs.add @hub, hub_path(@hub) if @hub&.id
+    breadcrumbs.add @hub.to_s, hub_path(@hub) if @hub&.id
   end
 
   # Technical debt warning: this function actually does two things (sets @hub,

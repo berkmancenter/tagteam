@@ -161,7 +161,7 @@ class TagsController < ApplicationController
     # TODO: Authorize
 
     hub_tag_desc = HubTagDescription.find_or_initialize_by(tag_id: @tag.id, hub_id: @hub.id)
-    hub_tag_desc.update_attributes!(description: params[:description])
+    hub_tag_desc.update!(description: params[:description])
 
     # TODO: Eventually track role here?
 

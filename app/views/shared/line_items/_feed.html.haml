@@ -7,7 +7,7 @@
   .metadata{:id => "feed_metadata_#{feed.id}"}
     .grid_4.alpha
       %span.updated
-        = feed.updated_at.to_s(:long)
+        = feed.updated_at.to_fs(:long)
     .grid_6
       %span.items
         %span.ui-silk.inline.ui-silk-application-view-list

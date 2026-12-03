@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module HubsHelper
-  include Recaptcha::ClientHelper
+  include Recaptcha::Adapters::ViewMethods
 
   def limit_html(html, limit)
     require 'nokogiri'

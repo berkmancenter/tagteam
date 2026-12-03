@@ -7,7 +7,7 @@ module ModelExtensions
       def auto_sanitize_html(*columns_to_sanitize)
         columns_to_sanitize.each do |col|
           unless send(col.to_s).nil?
-            send("#{col}=", Sanitize.clean(send(col.to_s).to_str, elements: Tagteam::Application.config.html_tags_to_allow, attributes: Tagteam::Application.config.attributes_to_allow, protocols: Tagteam::Application.config.allowed_protocols))
+            send("#{col}=", Sanitize.fragment(send(col.to_s).to_str, elements: Tagteam::Application.config.html_tags_to_allow, attributes: Tagteam::Application.config.attributes_to_allow, protocols: Tagteam::Application.config.allowed_protocols))
           end
         end
       end

@@ -7,11 +7,11 @@ end
 
 FactoryBot.define do
   factory :hub do
-    title 'My hub'
+    title { 'My hub' }
 
     trait :with_feed do
       transient do
-        with_feed_url 0
+        with_feed_url { 0 }
       end
       after(:create) do |hub, evaluator|
         hub.feeds << create(:feed, with_url: evaluator.with_feed_url)

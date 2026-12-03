@@ -33,7 +33,6 @@ class Feed < ApplicationRecord
                unless: proc { |rec| rec.is_bookmarking_feed? }
   before_destroy :remove_feed_items_feeds
 
-  attr_accessible :feed_url, :title, :description, :bookmarking_feed
   attr_accessor :raw_feed, :status_code, :dirty, :changelog, :dirty_feed_items
 
   has_many :hub_feeds, dependent: :destroy

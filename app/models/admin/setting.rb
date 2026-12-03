@@ -5,8 +5,8 @@ module Admin
   class Setting < ApplicationRecord
     self.table_name = 'admin_settings'
 
-    serialize :whitelisted_domains, Array
-    serialize :blacklisted_domains, Array
+    serialize :whitelisted_domains, type: Array, coder: YAML
+    serialize :blacklisted_domains, type: Array, coder: YAML
 
     validate :uniqueness_of_domains
 

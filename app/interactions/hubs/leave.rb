@@ -14,7 +14,7 @@ module Hubs
         ).users.count
 
         if number_of_owners == 1
-          errors[:base] << 'You are the only owner of the hub. Add an additional owner first to remove yourself.'
+          errors.add(:base, 'You are the only owner of the hub. Add an additional owner first to remove yourself.')
         else
           remove_user_from_hub(user, hub)
         end

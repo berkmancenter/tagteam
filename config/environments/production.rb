@@ -3,7 +3,7 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
-  config.cache_classes = true
+  config.enable_reloading = false
 
   # Eager load code on boot. This eager loads most of Rails and
   # your application in memory, allowing both threaded web servers
@@ -15,10 +15,8 @@ Rails.application.configure do
   config.consider_all_requests_local       = false
   config.action_controller.perform_caching = true
 
-  # Attempt to read encrypted secrets from `config/secrets.yml.enc`.
-  # Requires an encryption key in `ENV["RAILS_MASTER_KEY"]` or
-  # `config/secrets.yml.key`.
-  config.read_encrypted_secrets = true
+  # The secret key base is read from ENV["SECRET_KEY_BASE"] (or from
+  # config/credentials.yml.enc if you choose to use encrypted credentials).
 
   # Disable serving static files from the `/public` folder by default since
   # Apache or NGINX already handles this.
@@ -26,7 +24,7 @@ Rails.application.configure do
   config.public_file_server.enabled = true
 
   # Compress JavaScripts and CSS.
-  config.assets.js_compressor = Uglifier.new(harmony: true)
+  config.assets.js_compressor = :terser
   # config.assets.css_compressor = :sass
 
   # Do not fallback to assets pipeline if a precompiled asset is missed.
@@ -102,7 +100,15 @@ config.middleware.use ExceptionNotification::Rack,
     :exception_recipients => config.exceptions_mailed_to
   }
 
-  config.to_prepare { Devise::SessionsController.force_ssl }
-  config.to_prepare { Devise::RegistrationsController.force_ssl }
-  config.to_prepare { Devise::PasswordsController.force_ssl }
+  # Controller-level force_ssl was removed in Rails 6.1. Keep redirecting the
+  # account pages to HTTPS, as before, without forcing SSL site-wide.
+  config.to_prepare do
+    [
+      Devise::SessionsController,
+      Devise::RegistrationsController,
+      Devise::PasswordsController
+    ].each do |controller|
+      controller.before_action :redirect_to_https
+    end
+  end
 end

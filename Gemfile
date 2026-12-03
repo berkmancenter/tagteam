@@ -1,90 +1,84 @@
 # frozen_string_literal: true
 
-source 'http://rubygems.org'
+source 'https://rubygems.org'
 
-ruby '2.4.1'
+ruby '4.0.10'
 
-gem 'acl9', '~> 3.1'
+gem 'acl9', '~> 3.2'
 gem 'actionpack-action_caching', '~> 1.2'
-gem 'active_interaction', '~> 3.6'
-gem 'acts-as-taggable-on', '~> 5.0'
+gem 'active_interaction', '~> 5.5'
+gem 'acts-as-taggable-on', '~> 13.0'
 gem 'acts_as_api', '~> 1.0'
-gem 'bootsnap', '~> 1.3', require: false
+gem 'bootsnap', '~> 1.26', require: false
 gem 'bootstrap-sass', '~> 3.4'
 gem 'breadcrumbs', '~> 0.1'
-gem 'browser', '~> 2.5'
-gem 'devise', '~> 4.4'
-gem 'dotenv-rails', '~> 2.5'
-gem 'exception_notification', '~> 4.2'
+gem 'browser', '~> 6.2'
+gem 'devise', '~> 5.0'
+gem 'dotenv', '~> 3.2'
+gem 'exception_notification', '~> 5.0'
 gem 'feed-abstract', '0.0.16'
 gem 'font-awesome-rails', '~> 4.7'
-gem 'formtastic', '~> 3.1'
+gem 'formtastic', '~> 6.0'
 gem 'formtastic-bootstrap', git: 'https://github.com/mjbellantoni/formtastic-bootstrap.git'
-gem 'friendly_id', '~> 5.2'
-gem 'haml-rails', '~> 1.0'
-gem 'jquery-rails', '~> 4.3'
-gem 'mail', '~> 2.7'
-gem 'nokogiri', '~> 1.8'
+gem 'friendly_id', '~> 5.7'
+gem 'haml-rails', '~> 3.1'
+gem 'jquery-rails', '~> 4.6'
+gem 'mail', '~> 2.9'
+gem 'nokogiri', '~> 1.19'
 gem 'non-stupid-digest-assets', '~> 1.0'
-gem 'pg', '~> 1.0'
-gem 'progress_bar', '~> 1.2'
-gem 'protected_attributes_continued', '~> 1.3' # TODO: switch to strong parameters
-gem 'pundit', '~> 1.1'
-gem 'rails', '~> 5.1.6' # @drg frozen
-gem 'rails-observers', '~> 0.1'
-gem 'recaptcha', '~> 4.12'
-gem 'redis-namespace', '~> 1.6'
-gem 'sanitize', '~> 4.6'
-gem 'sass-rails', '~> 5.0'
-gem 'sidekiq', '~> 5.1'
-gem 'sinatra', '~> 2.0', require: false
-gem 'skylight', '~> 2.0'
-gem 'sprockets', '~> 3.7'
-# TODO: resolve errors when upgrading sunspot_rails/sunspot_solr from these pinned versions
-gem 'sunspot_rails', '2.2.7' # @drg frozen
-gem 'sunspot_solr', '2.2.0' # @drg frozen
-gem 'test-unit', '~> 3.2'
-gem 'uglifier', '~> 4.1'
-gem 'unicorn', '~> 5.4'
-gem 'whenever', '~> 0.10'
-gem 'will_paginate', '~> 3.1'
+gem 'pg', '~> 1.7'
+gem 'progress_bar', '~> 1.3'
+# Application server. Replaces Unicorn, whose kgio extension crashes on Ruby 4.
+gem 'puma', '~> 8.1'
+gem 'pundit', '~> 2.5'
+gem 'rails', '~> 8.1.4'
+gem 'recaptcha', '~> 5.21'
+gem 'rss', '~> 0.3'
+gem 'sanitize', '~> 7.0'
+gem 'sassc-rails', '~> 2.1'
+gem 'sidekiq', '~> 8.1'
+gem 'skylight', '~> 7.2'
+gem 'sprockets', '~> 4.4'
+gem 'sprockets-rails', '~> 3.5'
+gem 'sunspot_rails', '~> 2.7'
+gem 'sunspot_solr', '~> 2.7'
+gem 'terser', '~> 1.2'
+gem 'test-unit', '~> 3.7'
+gem 'whenever', '~> 1.1'
+gem 'will_paginate', '~> 4.0'
 gem 'will_paginate-bootstrap', '~> 1.0'
 
 group :development do
-  gem 'brakeman', '~> 4.3'
-  gem 'drg', '~> 1.5'
-  gem 'haml_lint', '~> 0.27'
-  gem 'listen', '~> 3.1'
-  gem 'rubocop', '~> 0.57'
-  gem 'rubocop-rspec', '~> 1.27'
-  gem 'spring', '~> 2.0'
-  gem 'spring-commands-rspec', '~> 1.0'
-  gem 'spring-commands-rubocop', '~> 0.2'
-  gem 'web-console', '~> 3.6'
+  gem 'brakeman', require: false
+  gem 'haml_lint', require: false
+  gem 'rubocop', require: false
+  gem 'rubocop-rspec', require: false
+  gem 'web-console', '~> 4.3'
 end
 
 group :development, :test do
-  gem 'awesome_print', '~> 1.8'
-  gem 'byebug', '~> 10.0'
-  gem 'pry', '~> 0.11'
-  gem 'pry-byebug', '~> 3.6'
+  gem 'awesome_print', '~> 1.9'
+  # debug/prelude makes the debugger available without starting a session at
+  # boot (a running session intercepts fork, which hangs daemonising tasks
+  # such as sunspot:solr:start).
+  gem 'debug', '~> 1.11', require: 'debug/prelude'
+  gem 'pry', '~> 0.16'
   gem 'pry-rails', '~> 0.3'
-  gem 'rspec-rails', '~> 3.7'
-  gem 'sqlite3', '~> 1.3'
-  gem 'therubyracer', '~> 0.12'
+  gem 'rspec-rails', '~> 8.1'
+  gem 'sqlite3', '~> 2.10'
 end
 
 group :test do
-  gem 'database_cleaner', '~> 1.7'
-  gem 'factory_bot_rails', '~> 4.10'
-  gem 'fuubar', '~> 2.3'
-  gem 'headless', '~> 2.3'
-  gem 'launchy', '~> 2.4'
-  gem 'poltergeist'
-  gem 'pundit-matchers', '~> 1.6'
+  gem 'capybara', '~> 3.40'
+  gem 'cuprite', '~> 1.0'
+  gem 'database_cleaner-active_record', '~> 2.2'
+  gem 'factory_bot_rails', '~> 6.5'
+  gem 'fuubar', '~> 2.5'
+  gem 'launchy', '~> 3.1'
+  gem 'pundit-matchers', '~> 4.0'
   gem 'rails-controller-testing', '~> 1.0'
-  gem 'shoulda-matchers', '~> 3.1'
+  gem 'shoulda-matchers', '~> 8.0'
   gem 'simplecov', require: false
-  gem 'vcr', '~> 4.0'
-  gem 'webmock', '~> 3.4'
+  gem 'vcr', '~> 6.4'
+  gem 'webmock', '~> 4.1'
 end

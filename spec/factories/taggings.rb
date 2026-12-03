@@ -5,6 +5,6 @@ FactoryBot.define do
     tag
     association :taggable, factory: :feed_item
     tagger { create(:add_tag_filter, tag: tag) }
-    context 'tags'
+    context { 'tags' }
   end
 end

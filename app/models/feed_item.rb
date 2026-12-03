@@ -29,6 +29,12 @@ class FeedItem < ApplicationRecord
 
   before_create :set_image_url
 
+  # A feed item can get updated with new tags if it gets added by a second feed
+  # who tagged it differently, so this needs to run after save, not just
+  # create. Actually, after commit:
+  # https://github.com/mperham/sidekiq/wiki/Problems-and-Troubleshooting#cannot-find-modelname-with-id12345
+  after_commit :copy_tags_and_apply_hub_filters, on: %i[create update]
+
   before_validation do
     auto_sanitize_html(:content, :description)
     auto_truncate_columns(:title, :url, :guid, :authors, :contributors,
@@ -43,8 +49,6 @@ class FeedItem < ApplicationRecord
   has_many :hubs, through: :hub_feeds
   has_many :input_sources, dependent: :destroy, as: :item_source
 
-  attr_accessible :title, :url, :guid, :authors, :contributors,
-                  :description, :content, :rights, :date_published, :last_updated
   attr_accessor :hub_id, :bookmark_collection_id
 
   api_accessible :default do |t|
@@ -292,5 +296,13 @@ class FeedItem < ApplicationRecord
       self.description = description.gsub(/[[:cntrl:]]/, '') if description
       self.image_url = image_url
     end
+  end
+
+  def copy_tags_and_apply_hub_filters
+    return if previous_changes.empty? # Don't run if nothing changed
+
+    copy_global_tags_to_hubs unless skip_global_tag_copy
+
+    hubs.each { |hub| TagFilter.apply_hub_filters(hub, self) }
   end
 end

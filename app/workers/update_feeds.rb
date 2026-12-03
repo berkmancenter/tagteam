@@ -18,6 +18,7 @@ class UpdateFeeds
       rescue StandardError => e
         logger.error 'Can\'t update feed id ' + hf.feed.id.to_s
         logger.error e.inspect
+        puts "PROBE #{e.class}: #{e.message[0,300]}"; puts e.backtrace.reject { |l| l.include?('/gems/') }.first(8)
       end
     end
   end
@@ -25,7 +26,7 @@ class UpdateFeeds
   def other_updaters_running?
     workers = Sidekiq::Workers.new
     workers.any? do |_process_id, _thread_id, work|
-      work['payload']['jid'] != jid && work['queue'] == 'updater'
+      work.job.jid != jid && work.queue == 'updater'
     end
   end
 end

@@ -1,58 +1,35 @@
 # frozen_string_literal: true
 
-# Puma can serve each request in a thread from an internal thread pool.
-# The `threads` method setting takes two numbers: a minimum and maximum.
-# Any libraries that use thread pools should be configured to match
-# the maximum value specified for Puma. Default is set to 5 threads for minimum
-# and maximum; this matches the default thread size of Active Record.
+# Puma configuration. Puma replaces Unicorn, which does not run on Ruby 4.
 #
-threads_count = ENV.fetch('RAILS_MAX_THREADS') { 5 }
-threads threads_count, threads_count
+# Unicorn served one request at a time in each worker process. That model is
+# kept here by default (one thread per worker), because the application has
+# not been audited for thread safety. Set RAILS_MAX_THREADS to change it.
+max_threads = Integer(ENV.fetch('RAILS_MAX_THREADS', 1))
+min_threads = Integer(ENV.fetch('RAILS_MIN_THREADS', max_threads))
+threads min_threads, max_threads
 
-# Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-#
-port        ENV.fetch('PORT') { 3000 }
+# Address to listen on. Set PUMA_BIND to use a UNIX socket instead, e.g.
+# PUMA_BIND=unix:///path/to/tmp/sockets/puma.sock
+if ENV['PUMA_BIND']
+  bind ENV['PUMA_BIND']
+else
+  port ENV.fetch('PORT', 3000)
+end
 
-# Specifies the `environment` that Puma will run in.
-#
-environment ENV.fetch('RAILS_ENV') { 'development' }
+environment ENV.fetch('RAILS_ENV', 'development')
 
-# Specifies the number of `workers` to boot in clustered mode.
-# Workers are forked webserver processes. If using threads and workers together
-# the concurrency of the application would be max `threads` * `workers`.
-# Workers do not work on JRuby or Windows (both of which do not support
-# processes).
-#
-# workers ENV.fetch("WEB_CONCURRENCY") { 2 }
+# Number of worker processes (the equivalent of Unicorn's worker_processes).
+# Defaults to 2 in production and to a single, non-forking process elsewhere.
+worker_count = Integer(
+  ENV.fetch('WEB_CONCURRENCY') { ENV['RAILS_ENV'] == 'production' ? 2 : 0 }
+)
+if worker_count.positive?
+  workers worker_count
+  preload_app!
+end
 
-# Use the `preload_app!` method when specifying a `workers` number.
-# This directive tells Puma to first boot the application and load code
-# before forking the application. This takes advantage of Copy On Write
-# process behavior so workers use less memory. If you use this option
-# you need to make sure to reconnect any threads in the `on_worker_boot`
-# block.
-#
-# preload_app!
+pidfile ENV['PIDFILE'] if ENV['PIDFILE']
 
-# If you are preloading your application and using Active Record, it's
-# recommended that you close any connections to the database before workers
-# are forked to prevent connection leakage.
-#
-# before_fork do
-#   ActiveRecord::Base.connection_pool.disconnect! if defined?(ActiveRecord)
-# end
-
-# The code in the `on_worker_boot` will be called if you are using
-# clustered mode by specifying a number of `workers`. After each worker
-# process is booted, this block will be run. If you are using the `preload_app!`
-# option, you will want to use this block to reconnect to any threads
-# or connections that may have been created at application boot, as Ruby
-# cannot share connections between processes.
-#
-# on_worker_boot do
-#   ActiveRecord::Base.establish_connection if defined?(ActiveRecord)
-# end
-#
-
-# Allow puma to be restarted by `rails restart` command.
+# Allow puma to be restarted by the `rails restart` command.
 plugin :tmp_restart

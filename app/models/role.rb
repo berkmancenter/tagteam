@@ -13,7 +13,6 @@ class Role < ApplicationRecord
   end
 
   validates :name, presence: true
-  attr_accessible :authorizable, :name
 
   def self.title
     'Role'

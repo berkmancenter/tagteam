@@ -82,3 +82,38 @@ Formtastic::Helpers::FormHelper.builder = FormtasticBootstrap::FormBuilder
 # this to false. Doing so will add a `novalidate` attribute to the `<form>` tag.
 # See http://diveintohtml5.org/forms.html#validation for more info.
 # Formtastic::FormBuilder.perform_browser_validations = true
+
+# formtastic-bootstrap has not been updated since Formtastic 3. The shims
+# below keep it working with current Formtastic and Ruby.
+
+# Formtastic 5 removed Formtastic::Util, which formtastic-bootstrap still
+# calls when rendering legends, hints and errors.
+module Formtastic
+  module Util
+    module_function
+
+    def html_safe(text)
+      text.respond_to?(:html_safe) ? text.html_safe : text
+    end
+  end
+end
+
+# Object#untaint was removed in Ruby 3.2.
+FormtasticBootstrap::Inputs::Base::Errors.module_eval do
+  def error_first_html(inline_or_block = :inline)
+    error_class = if inline_or_block == :inline
+                    options[:error_class] || builder.default_inline_error_class
+                  else
+                    options[:error_class] || builder.default_block_error_class
+                  end
+    template.content_tag(:span, Formtastic::Util.html_safe(errors.first), class: error_class)
+  end
+end
+
+# Formtastic 4 renamed CheckBoxesInput#hidden_fields? to
+# #hidden_fields_for_every?.
+FormtasticBootstrap::Inputs::CheckBoxesInput.class_eval do
+  def hidden_fields?
+    hidden_fields_for_every?
+  end
+end

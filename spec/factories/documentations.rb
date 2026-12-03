@@ -3,6 +3,6 @@
 FactoryBot.define do
   factory :documentation do
     sequence(:match_key) { |n| "match-key-#{n}" }
-    title 'MyTitle'
+    title { 'MyTitle' }
   end
 end

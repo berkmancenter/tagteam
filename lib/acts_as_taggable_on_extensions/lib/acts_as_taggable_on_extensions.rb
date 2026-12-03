@@ -17,7 +17,7 @@ ActsAsTaggableOn::Tag.class_eval do
   end
 
   def self.normalize_name(name)
-    name.to_s.mb_chars.downcase[0, 255].delete(',').strip
+    name.to_s.downcase[0, 255].delete(',').strip
   end
 
   def contexts

@@ -9,6 +9,6 @@ RSpec.describe HubApprovedTag, type: :model do
       hub: @hub
     )
 
-    expect(@hub_approved_tag).to  belong_to(:hub)
+    expect(@hub_approved_tag).to belong_to(:hub).optional
   end
 end

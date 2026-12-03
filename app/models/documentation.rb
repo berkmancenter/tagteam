@@ -11,7 +11,6 @@ class Documentation < ApplicationRecord
   end
 
   validates :match_key, uniqueness: true
-  attr_accessible :id, :match_key, :title, :description, :lang, :created_at, :updated_at
 
   def display_title
     title.blank? ? match_key : title
