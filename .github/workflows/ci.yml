@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rspec:
+    name: RSpec
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/tagteam_test
+      # The examples tagged :solr search this core (see spec/support/solr.rb).
+      SOLR_TEST_URL: http://localhost:8983/solr/tagteam_test
+
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tagteam_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      redis:
+        image: redis:8.12
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Not one of the services above: those start before the checkout, and
+      # Solr needs the configuration in solr/conf to create its core.
+      - name: Start Solr with the TagTeam core
+        run: |
+          docker run --detach --name solr --publish 8983:8983 \
+            --volume "$PWD/solr:/opt/tagteam-solr:ro" \
+            solr:10.1 solr-precreate tagteam_test /opt/tagteam-solr
+
+      - name: Install the libraries the gems are built against
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libpq-dev libyaml-dev
+
+      # Installs the Ruby version in .ruby-version and the gems in Gemfile.lock.
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Configure TagTeam
+        run: |
+          cp config/database.yml.example config/database.yml
+          cp config/sunspot.yml.example config/sunspot.yml
+          cp config/tagteam.yml.example config/tagteam.yml
+          sed -i 's#redis://redis:6379#redis://localhost:6379#' config/tagteam.yml
+
+      - name: Load the database schema
+        run: bin/rails db:schema:load
+
+      - name: Wait for Solr
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail "$SOLR_TEST_URL/admin/ping" > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs solr
+          exit 1
+
+      # The feature specs drive the Chrome that comes with the runner.
+      - name: Run the specs
+        run: bundle exec rspec
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore

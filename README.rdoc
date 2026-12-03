@@ -1,4 +1,4 @@
-{<img src="https://travis-ci.org/berkmancenter/tagteam.svg?branch=master" alt="Build Status" />}[https://travis-ci.org/berkmancenter/tagteam]
+{<img src="https://github.com/berkmancenter/tagteam/actions/workflows/ci.yml/badge.svg" alt="Build Status" />}[https://github.com/berkmancenter/tagteam/actions/workflows/ci.yml]
 
 = TagTeam
 
@@ -84,12 +84,19 @@ This release replaces most of what TagTeam is built on, and it is meant to be in
 
 The feature specs drive a headless Chromium, which must be installed.
 
+* The accessibility audit (+spec/features/accessibility_spec.rb+) checks the pages with axe-core against WCAG 2 levels A and AA, and takes about a minute. <tt>rspec --tag accessibility</tt> runs only the audit, <tt>rspec --tag ~accessibility</tt> everything else. Set +AXE_REPORT+ to a file name to get what every page check found, one JSON document per line.
+* Searching is stubbed, except in the examples tagged +solr+. These are left out unless +SOLR_TEST_URL+ holds the URL of a Solr core made from +solr/conf+, for example <tt>SOLR_TEST_URL=http://localhost:8983/solr/tagteam_test rspec</tt>. They empty that core: never give them an index that is worth keeping.
+* Feature specs tagged +javascript_errors+ fail when a script raises an error on a page they visit.
+
+GitHub Actions runs the suite, with Solr, for every pull request and for every push to +dev+ and +master+ (+.github/workflows/ci.yml+).
+
 == Development
 
 The only thing you need is +Docker+ with Docker Compose (https://docs.docker.com/get-docker/).
 
 * Run <tt>docker compose up</tt> and wait until it sets up everything: PostgreSQL, Redis, Solr (with a +tagteam+ core created from +solr/conf+) and the application
 * The app will be available on http://localhost:3000
+* <tt>docker compose run --rm app bash docker/start_test.sh</tt> runs the suite, with the examples that search Solr: they use a second core, +tagteam_test+
 
 The front-end libraries come from gems (Bootstrap, bootstrap_form, jQuery UI, Trix), except jQuery and Font Awesome, which are vendored under +vendor/assets+. Stylesheets are compiled with Dart Sass (+dartsass-sprockets+): there is no JavaScript build step.
 

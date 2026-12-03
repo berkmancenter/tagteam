@@ -14,12 +14,16 @@ services:
     volumes:
       - 'redis:/data'
 
-  # The search index. Creates a core named "tagteam" from solr/conf the first
-  # time it starts: after changing that configuration, remove the solr volume
-  # and reindex (rake sunspot:reindex).
+  # The search index. Creates two cores from solr/conf the first time it
+  # starts: "tagteam" for the application, and "tagteam_test" for the specs
+  # that search a real Solr, which empty it. After changing that
+  # configuration, remove the solr volume and reindex (rake sunspot:reindex).
   solr:
     image: 'solr:10.1'
-    command: ['solr-precreate', 'tagteam', '/opt/tagteam-solr']
+    command:
+      - 'bash'
+      - '-c'
+      - 'precreate-core tagteam_test /opt/tagteam-solr && exec solr-precreate tagteam /opt/tagteam-solr'
     volumes:
       - 'solr:/var/solr'
       - './solr:/opt/tagteam-solr:ro'
@@ -37,6 +41,7 @@ services:
       - '.env.development'
     environment:
       SOLR_URL: 'http://solr:8983/solr/tagteam'
+      SOLR_TEST_URL: 'http://solr:8983/solr/tagteam_test'
     volumes:
       - '.:/app'
       - 'bundle:/usr/local/bundle'
